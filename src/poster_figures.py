@@ -145,6 +145,14 @@ def save(fig: plt.Figure, name: str, report: dict) -> None:
     smallest = min(t.get_fontsize() for t in texts)
     if smallest < MIN_PT:
         raise SystemExit(f"{name}: font {smallest} pt is below the {MIN_PT} pt minimum")
+    # nothing drawn may stick out of the figure (a clipped axis title looks like a print error);
+    # the tight bbox holds only drawn artists, not hidden tick labels outside the axis range
+    fig.canvas.draw()
+    tb = fig.get_tightbbox(fig.canvas.get_renderer())
+    W, H = fig.get_size_inches()
+    out_mm = max(-tb.x0, tb.x1 - W, -tb.y0, tb.y1 - H) * 25.4
+    if out_mm > 0.3:
+        raise SystemExit(f"{name}: content extends {out_mm:.1f} mm beyond the figure")
     FIGS.mkdir(parents=True, exist_ok=True)
     path = FIGS / f"{name}.pdf"
     with warnings.catch_warnings(record=True) as caught:
@@ -227,14 +235,15 @@ def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
     n = len(d)
     n_above = int((d["nadwyżka"] > A.delta).sum())
     fig, w, h = new_figure("hero")
-    top, bottom, right = 44.0, 24.0, 4.0
+    top, bottom, right = 44.0, 26.0, 4.0
     ax = place_axes(fig, w, h, 100, right, top, bottom)
     y = np.arange(n)[::-1]
     xmax = 45
     for i in range(n):
         if i % 2:
             ax.axhspan(y[i] - 0.5, y[i] + 0.5, color=FAINT, lw=0, zorder=0)
-    for x in range(10, 41, 10):
+    # no grid lines at 30 and 40: they would cut the labels of the dashed line (ticks stay)
+    for x in (10, 20):
         ax.axvline(x, color=RULE, lw=0.9, zorder=0.5)
     for yi, (domain, row) in zip(y, d.iterrows(), strict=True):
         b, r = 100 * row["b"], 100 * row["r"]
@@ -299,28 +308,25 @@ def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
         color=MUTED,
         zorder=5,
     )
-    # rows lelum.pl to dziennik.pl, right of their dots
+    # rows pap.pl to lelum.pl, right of their dots (all below 18%)
     ax.text(
-        20.0,
-        y[6],
+        20.6,
+        y[2],
         "Czerwone liczby: udział tekstów AI\n"
-        "po poprawce z kroku 4 (karty obok).\n"
-        "Kolor kropki też wynika z udziału,\n"
-        "nie z odsetka oznaczonych na osi.",
+        "po poprawce (krok 4). Kolor kropek:\n"
+        "reguła z ramki „Masowo” obok.",
         ha="left",
         va="top",
         fontsize=FS["note"],
         color=MUTED,
         linespacing=1.25,
         zorder=5,
-        # white ground, so the grid lines at 20, 30, 40 and the row stripes do not cut the text
-        bbox=dict(boxstyle="square,pad=0.35", facecolor="white", edgecolor="none"),
     )
     ax.set_xlim(0, xmax)
     ax.set_ylim(-0.6, n - 0.4)
     ax.set_xticks(range(0, 41, 10))
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.0f}"))
-    ax.set_xlabel("odsetek oznaczonych tekstów [%]")
+    ax.set_xlabel("odsetek tekstów oznaczonych przez detektor [%]")
     ax.spines["bottom"].set_bounds(0, 40)
     ax.set_yticks(y, list(d.index))
     ax.tick_params(axis="y", length=0)
@@ -382,7 +388,7 @@ def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
     fig.text(
         2 / w,
         1 - (top - 4) / h,
-        f"{n} serwisów z danymi przed i po 2022 r.; pogrubione: największe (S1)",
+        f"{n} serwisów z co najmniej {P.MIN_N} tekstami w obu okresach; pogrubione: największe (S1)",
         ha="left",
         va="bottom",
         fontsize=FS["note"],
@@ -474,7 +480,7 @@ def fig_auc(A: P.Analysis, report: dict) -> None:
 def fig_yearly(A: P.Analysis, report: dict) -> None:
     t = A.rate_by_year(A.flags_main, A.data["domain"].isin(A.balanced))
     fig, w, h = new_figure("yearly")
-    ax = place_axes(fig, w, h, 24, 6, 16, 16)
+    ax = place_axes(fig, w, h, 26, 6, 16, 16)
     fig.text(
         2 / w,
         1 - 1.5 / h,
@@ -570,6 +576,9 @@ def numbers(A: P.Analysis, role: dict[str, str], n_variants: int, s1_any: int) -
         "delta": pl(100 * A.delta),
         "drift_pctl": pl(100 * P.PLACEBO_Q, 0),
         "ci_level": pl(POOLED_CI[1] - POOLED_CI[0], 0),
+        # a site is mass when the lower end of its 5th-95th percentile interval reaches 20%:
+        # a one-sided 95% bound, not the two-sided 95% of the pooled result (ci_level)
+        "site_conf": pl(100 - P.DOMAIN_CI[0], 0),
         "n_above_delta": str(int((d["nadwyżka"] > A.delta).sum())),
         "zmn_b": pct(zmn["b"]),
         "zmn_r": pct(zmn["r"]),

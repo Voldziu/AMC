@@ -16,6 +16,7 @@
   "delta": "2,9",
   "drift_pctl": "95",
   "ci_level": "95",
+  "site_conf": "95",
   "n_above_delta": "17",
   "zmn_b": "3,1",
   "zmn_r": "36,5",

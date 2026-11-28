@@ -12,9 +12,9 @@
       "2020–2022 (przed ChatGPT)",
       "2023–2025",
       "30",
-      "37 serwisów z danymi przed i po 2022 r.; pogrubione: największe (S1)",
+      "37 serwisów z co najmniej 50 tekstami w obu okresach; pogrubione: największe (S1)",
       "40",
-      "Czerwone liczby: udział tekstów AI\npo poprawce z kroku 4 (karty obok).\nKolor kropki też wynika z udziału,\nnie z odsetka oznaczonych na osi.",
+      "Czerwone liczby: udział tekstów AI\npo poprawce (krok 4). Kolor kropek:\nreguła z ramki „Masowo” obok.",
       "demagog.org.pl",
       "dziennik-polityczny.com",
       "dziennik.pl",
@@ -41,7 +41,7 @@
       "niezalezna.pl",
       "nowiny24.pl",
       "o2.pl",
-      "odsetek oznaczonych tekstów [%]",
+      "odsetek tekstów oznaczonych przez detektor [%]",
       "oko.press",
       "onet.pl",
       "pap.pl",
@@ -111,5 +111,5 @@
       "wąsy: 95% CI"
     ]
   },
-  "_inputs": "ae26c56994126460"
+  "_inputs": "480fb8f53bcb49fa"
 }
