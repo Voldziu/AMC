@@ -8,13 +8,13 @@
     "texts": [
       "0",
       "10",
-      "15,7%",
       "20",
       "2020–2022 (przed ChatGPT)",
       "2023–2025",
       "30",
-      "36,5%",
+      "37 serwisów z danymi przed i po 2022 r.; pogrubione: największe (S1)",
       "40",
+      "Czerwone liczby: udział tekstów AI\npo poprawce z kroku 4 (karty obok).\nKolor kropki też wynika z udziału,\nnie z odsetka oznaczonych na osi.",
       "demagog.org.pl",
       "dziennik-polityczny.com",
       "dziennik.pl",
@@ -30,7 +30,7 @@
       "goniec.pl",
       "gs24.pl",
       "interia.pl",
-      "kandydat: masowy w części wariantów",
+      "kandydat: masowy w analizie głównej",
       "lelum.pl",
       "masowy we wszystkich wariantach",
       "money.pl",
@@ -41,11 +41,10 @@
       "niezalezna.pl",
       "nowiny24.pl",
       "o2.pl",
-      "odsetek tekstów AI w serwisie [%]",
+      "odsetek oznaczonych tekstów [%]",
       "oko.press",
       "onet.pl",
       "pap.pl",
-      "pogrubione nazwy: 11 największych serwisów (S1)",
       "polsatnews.pl",
       "pomorska.pl",
       "pudelek.pl",
@@ -58,7 +57,9 @@
       "tvrepublika.pl",
       "wp.pl",
       "zmiana jak w latach bez AI",
-      "zmianynaziemi.pl"
+      "zmianynaziemi.pl",
+      "≈ 50%",
+      "≥ 29,8%"
     ]
   },
   "auc": {
@@ -84,7 +85,7 @@
       "Fast-DetectGPT (instrukcyjny)",
       "Pangram EditLens",
       "nasze przeróbki newsów (95% CI)",
-      "zwykła perplexity",
+      "perplexity (dla porównania)",
       "Śmigiel (PolEval 2025)"
     ]
   },
@@ -95,7 +96,6 @@
     ],
     "min_font_pt": 22.0,
     "texts": [
-      "16 serwisów z danymi z każdego roku",
       "2020",
       "2021",
       "2022",
@@ -106,9 +106,10 @@
       "8,5%",
       "ChatGPT",
       "FPR 5%",
-      "teksty AI [%]",
+      "Stały skład 16 serwisów: wzrost od 2024 r.",
+      "oznaczone [%]",
       "wąsy: 95% CI"
     ]
   },
-  "_inputs": "289517efbfae47e9"
+  "_inputs": "ae26c56994126460"
 }

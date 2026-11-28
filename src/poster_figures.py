@@ -7,9 +7,9 @@ Run from the repository root:
 The computation is the one in src/paper_figures.py (same seeds, same order of random draws), so
 every number equals the one in the preprint. Writes:
 
-    docs/poster/figures/hero.pdf     share of AI texts per site, 2020–2022 vs 2023–2025 (37 sites)
+    docs/poster/figures/hero.pdf     rate of flagged texts per site, 2020–2022 vs 2023–2025 (37 sites)
     docs/poster/figures/auc.pdf      AUC on Śmigiel vs on the gold set, five detectors
-    docs/poster/figures/yearly.pdf   share of AI texts by year, constant panel of 16 sites
+    docs/poster/figures/yearly.pdf   rate of flagged texts by year, constant panel of 16 sites
     docs/poster/figures/report.json  size, smallest font and all text of each figure (for check.py)
     docs/poster/numbers.json         every number the poster text quotes, in Polish format
 
@@ -50,6 +50,9 @@ BEFORE, RULE, FAINT = COLORS["before"], COLORS["rule"], COLORS["faint"]
 FS = DESIGN["figure_pt"]
 MIN_PT = DESIGN["min_pt"]["any"]
 ROLE_STABLE, ROLE_CANDIDATE, ROLE_OTHER = "stable", "candidate", "other"
+# π_min assumes the detector finds every AI text; the pooled result is a two-sided 95% interval
+TPR_BOUND = 1.0
+POOLED_CI = (2.5, 97.5)
 
 
 def inputs_hash() -> str:
@@ -188,15 +191,20 @@ def overall(
     def estimate(idx, tpr_value):
         base = (n1[idx] * b[idx]).sum(axis=-1) / n1[idx].sum(axis=-1)
         rate = k1[idx].sum(axis=-1) / n1[idx].sum(axis=-1)
-        return base, rate, P.share(rate, base, 1.0), P.share(rate, base, tpr_value)
+        return (
+            base,
+            rate,
+            P.share(rate, base, TPR_BOUND),
+            P.share(rate, base, tpr_value),
+        )
 
     rng = np.random.default_rng(seed)
     idx = rng.integers(0, len(rates), (P.N_BOOT, len(rates)))
     tpr_draws = P.draw_rate(A.k_tpr, A.n_tpr, rng)
     base, rate, p_min, p_gold = estimate(np.arange(len(rates)), A.k_tpr / A.n_tpr)
     _, _, b_min, b_gold = estimate(idx, tpr_draws)
-    lo_min, hi_min = np.percentile(b_min, [2.5, 97.5])
-    lo_gold, hi_gold = np.percentile(b_gold, [2.5, 97.5])
+    lo_min, hi_min = np.percentile(b_min, POOLED_CI)
+    lo_gold, hi_gold = np.percentile(b_gold, POOLED_CI)
     return {
         "base": float(base),
         "rate": float(rate),
@@ -213,7 +221,8 @@ def overall(
 # Figures
 # ---------------------------------------------------------------------------
 def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
-    """Dumbbell: share of AI texts in each comparable site before and after ChatGPT."""
+    """Dumbbell: rate of flagged texts in each comparable site before and after ChatGPT; the
+    labels at the stable mass sites give the share of AI texts after the correction."""
     d = A.domains.sort_values("nadwyżka", ascending=False)
     n = len(d)
     n_above = int((d["nadwyżka"] > A.delta).sum())
@@ -240,10 +249,15 @@ def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
             style = dict(mfc=INK, mec=INK, mew=0)
         ax.plot(r, yi, "o", ms=12.5, zorder=4, **style)
         if kind == ROLE_STABLE:
+            # the share after the correction, as on the cards, not the rate r on the axis
+            if row["grupa"] == P.CATEGORIES[0]:
+                share = f"≥ {pct(row['π_min low'])}%"
+            else:
+                share = f"≈ {pct(row['π_gold'], 0)}%"
             ax.text(
                 r + 1.1,
                 yi,
-                f"{pl(r)}%",
+                share,
                 va="center",
                 ha="left",
                 fontsize=FS["note"],
@@ -285,11 +299,28 @@ def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
         color=MUTED,
         zorder=5,
     )
+    # rows lelum.pl to dziennik.pl, right of their dots
+    ax.text(
+        20.0,
+        y[6],
+        "Czerwone liczby: udział tekstów AI\n"
+        "po poprawce z kroku 4 (karty obok).\n"
+        "Kolor kropki też wynika z udziału,\n"
+        "nie z odsetka oznaczonych na osi.",
+        ha="left",
+        va="top",
+        fontsize=FS["note"],
+        color=MUTED,
+        linespacing=1.25,
+        zorder=5,
+        # white ground, so the grid lines at 20, 30, 40 and the row stripes do not cut the text
+        bbox=dict(boxstyle="square,pad=0.35", facecolor="white", edgecolor="none"),
+    )
     ax.set_xlim(0, xmax)
     ax.set_ylim(-0.6, n - 0.4)
     ax.set_xticks(range(0, 41, 10))
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.0f}"))
-    ax.set_xlabel("odsetek tekstów AI w serwisie [%]")
+    ax.set_xlabel("odsetek oznaczonych tekstów [%]")
     ax.spines["bottom"].set_bounds(0, 40)
     ax.set_yticks(y, list(d.index))
     ax.tick_params(axis="y", length=0)
@@ -335,7 +366,7 @@ def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
             mfc="white",
             mec=ACCENT,
             mew=2.8,
-            label="kandydat: masowy w części wariantów",
+            label="kandydat: masowy w analizie głównej",
         ),
     ]
     fig.legend(
@@ -351,7 +382,7 @@ def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
     fig.text(
         2 / w,
         1 - (top - 4) / h,
-        "pogrubione nazwy: 11 największych serwisów (S1)",
+        f"{n} serwisów z danymi przed i po 2022 r.; pogrubione: największe (S1)",
         ha="left",
         va="bottom",
         fontsize=FS["note"],
@@ -366,7 +397,7 @@ AUC_ROWS = [
     ("binoculars", "Binoculars"),
     ("fdgpt_observer", "Fast-DetectGPT (bazowy)"),
     ("fdgpt_performer", "Fast-DetectGPT (instrukcyjny)"),
-    ("logppl_observer", "zwykła perplexity"),
+    ("logppl_observer", "perplexity (dla porównania)"),
 ]
 
 
@@ -447,7 +478,7 @@ def fig_yearly(A: P.Analysis, report: dict) -> None:
     fig.text(
         2 / w,
         1 - 1.5 / h,
-        f"{len(A.balanced)} serwisów z danymi z każdego roku",
+        f"Stały skład {len(A.balanced)} serwisów: wzrost od 2024 r.",
         ha="left",
         va="top",
         fontsize=FS["note"],
@@ -500,7 +531,7 @@ def fig_yearly(A: P.Analysis, report: dict) -> None:
     ax.tick_params(axis="x", length=0)
     ax.set_ylim(0, 13)
     ax.yaxis.set_major_locator(MultipleLocator(4))
-    ax.set_ylabel("teksty AI [%]")
+    ax.set_ylabel("oznaczone [%]")
     save(fig, "yearly", report)
 
 
@@ -534,8 +565,11 @@ def numbers(A: P.Analysis, role: dict[str, str], n_variants: int, s1_any: int) -
         "mass_share": pl(100 * P.MASS_SHARE, 0),
         "fpr": pl(100 * P.MAIN_FPR, 0),
         "tpr": pl(100 * A.k_tpr / A.n_tpr, 0),
+        "tpr_bound": pl(100 * TPR_BOUND, 0),
         "n_gold": str(A.n_tpr),
         "delta": pl(100 * A.delta),
+        "drift_pctl": pl(100 * P.PLACEBO_Q, 0),
+        "ci_level": pl(POOLED_CI[1] - POOLED_CI[0], 0),
         "n_above_delta": str(int((d["nadwyżka"] > A.delta).sum())),
         "zmn_b": pct(zmn["b"]),
         "zmn_r": pct(zmn["r"]),

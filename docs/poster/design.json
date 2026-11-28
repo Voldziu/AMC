@@ -4,8 +4,8 @@
   "gap_mm": 8,
   "bands_mm": {
     "header": 73,
-    "hero": 383,
-    "middle": 213,
+    "hero": 380,
+    "middle": 216,
     "bottom": 108
   },
   "font": "Helvetica Neue",
@@ -21,7 +21,7 @@
   "type_pt": {
     "title": 90,
     "thesis": 60,
-    "stat": 80,
+    "stat": 56,
     "heading": 48,
     "lead": 32,
     "body": 28,
