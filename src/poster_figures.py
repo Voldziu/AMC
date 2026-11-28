@@ -110,6 +110,10 @@ def set_style() -> None:
             "legend.handletextpad": 0.4,
             "legend.columnspacing": 1.6,
             "legend.borderaxespad": 0.0,
+            "mathtext.fontset": "custom",
+            "mathtext.rm": DESIGN["font"],
+            "mathtext.it": f"{DESIGN['font']}:italic",
+            "mathtext.cal": DESIGN["font"],
         }
     )
 
@@ -242,8 +246,10 @@ def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
     for i in range(n):
         if i % 2:
             ax.axhspan(y[i] - 0.5, y[i] + 0.5, color=FAINT, lw=0, zorder=0)
-    # no grid lines at 30 and 40: they would cut the labels of the dashed line (ticks stay)
-    for x in (10, 20):
+    # grid line only at 10: one at 20 would read as the 20% mass threshold, which applies to the
+    # share, not to this rate; none at 30 and 40 (they would cut the labels of the dashed line);
+    # ticks stay
+    for x in (10,):
         ax.axvline(x, color=RULE, lw=0.9, zorder=0.5)
     for yi, (domain, row) in zip(y, d.iterrows(), strict=True):
         b, r = 100 * row["b"], 100 * row["r"]
@@ -263,7 +269,7 @@ def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
                 share = f"≥ {pct(row['π_min low'])}%"
             else:
                 share = f"≈ {pct(row['π_gold'], 0)}%"
-            ax.text(
+            share_text = ax.text(
                 r + 1.1,
                 yi,
                 share,
@@ -274,6 +280,18 @@ def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
                 fontweight="bold",
                 zorder=5,
             )
+            if row["grupa"] != P.CATEGORIES[0]:
+                # π_gold holds only at the sensitivity measured on the rewrites (same words as the card)
+                ax.annotate(
+                    " (szacunek warunkowy)",
+                    xy=(1, 0.5),
+                    xycoords=share_text,
+                    va="center",
+                    ha="left",
+                    fontsize=FS["note"],
+                    color=MUTED,
+                    zorder=5,
+                )
     # drift margin: sites below the line changed no more than sites change without AI
     split = y[n_above - 1] - 0.5
     ax.axhline(split, color=MUTED, lw=1.6, ls=(0, (5, 3)), zorder=1)
@@ -348,10 +366,17 @@ def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
             ms=9,
             mfc=BEFORE,
             mec=BEFORE,
-            label="2020–2022 (przed ChatGPT)",
+            label="$b$: 2020–2022 (przed ChatGPT)",
         ),
         Line2D(
-            [], [], marker="o", ls="none", ms=12.5, mfc=INK, mec=INK, label="2023–2025"
+            [],
+            [],
+            marker="o",
+            ls="none",
+            ms=12.5,
+            mfc=INK,
+            mec=INK,
+            label="$r$: 2023–2025",
         ),
         Line2D(
             [],
@@ -393,7 +418,6 @@ def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
         va="bottom",
         fontsize=FS["note"],
         color=MUTED,
-        fontweight="bold",
     )
     save(fig, "hero", report)
 

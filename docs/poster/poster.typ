@@ -99,19 +99,19 @@
 // przepełnienie kolumny przerywało kompilację, a nie nachodziło po cichu na pas niżej.
 #let cards = slot("karty", D.figures_mm.hero.at(1) * 1mm, stack(
   dir: ttb,
+  6mm,
   stat(
     [≥ #N.zmn_pi_min_low%],
     [zmianynaziemi.pl],
     [artykułów z~lat #box[2023–2024] (z~2025~r. brak danych) to teksty AI przy dowolnej czułości
-      detektora, o~ile bez AI poziom bazowy serwisu by się nie zmienił.],
+      detektora, o~ile bez~AI poziom bazowy serwisu by się nie zmienił.],
   ),
-  9mm,
+  6mm,
   stat(
     [≈ #N.gon_pi_gold%],
     [goniec.pl #text(weight: "regular", fill: muted)[(szacunek warunkowy)]],
-    [artykułów z~lat #box[2023–2025] to teksty AI przy czułości zmierzonej na przeróbkach, czyli
-      newsach napisanych od~nowa przez #box[GPT-4.1-mini]\; przy tej czułości co~najmniej
-      #N.gon_pi_gold_low%.],
+    [artykułów z~lat #box[2023–2025] to teksty AI przy czułości zmierzonej na przeróbkach newsów przez
+      #box[GPT-4.1-mini] z~zachowaniem cytatów\; przy tej czułości co~najmniej #N.gon_pi_gold_low%.],
   ),
   4mm,
   block(inset: (left: 8mm), text(size: T("small"), fill: muted)[
@@ -129,8 +129,8 @@
   block(width: 100%, fill: faint, inset: 6mm, {
     set text(size: T("body"))
     [*„Tekst AI”*: tekst, który detektor Pangram ocenia jako generowany przez AI; może to być też tekst
-      ludzki mocno zredagowany przez AI. To szacunek statystyczny, nie dowód autorstwa żadnego tekstu.
-      Nie każdy tekst~AI przekracza próg (krok~1).]
+      ludzki mocno zredagowany przez AI. Wyniki to szacunek statystyczny, nie dowód autorstwa żadnego
+      tekstu. Nie~każdy tekst~AI przekracza próg (krok~1).]
     parbreak()
     [*„Masowo”*: udział tekstów AI po poprawce (krok~4) co najmniej #N.mass_share% w~latach
       #box[2023–2025], z~jednostronną ufnością #N.site_conf%.]
@@ -180,26 +180,25 @@
     step(1)[*Próg.* Przekracza go #N.fpr% tekstów sprzed ChatGPT (#box[2020–2022]), które uznajemy za
       ludzkie. To FPR: odsetek tekstów ludzkich błędnie oznaczonych jako AI.],
     step(2)[*Poziom bazowy #emph[b].* Odsetek oznaczonych tekstów serwisu w~latach #box[2020–2022], czyli
-      jego fałszywe alarmy.],
-    step(3)[*Nadwyżka #emph[r]~−~#emph[b]* (#emph[r]: odsetek oznaczonych w~latach #box[2023–2025]) jest
-      sygnałem, gdy przekracza margines dryfu #N.delta~pp: #N.drift_pctl.~percentyl zmian między latami
+      FPR w~tym serwisie.],
+    step(3)[*Nadwyżka #emph[r]~−~#emph[b]* (#emph[r]: odsetek oznaczonych w~latach #box[2023–2025]) to
+      sygnał, gdy przekracza margines~dryfu #N.delta~pp: #N.drift_pctl.~percentyl zmian między latami
       bez AI.],
     step(4)[*Udział tekstów AI* #emph[π]~=~(#emph[r]~−~#emph[b])/(TPR~−~#emph[b]). Czułość TPR to
-      odsetek tekstów AI, które przekraczają próg. Poprawka Rogana–Gladena przelicza nadwyżkę na udział,
-      korygując o~fałszywe alarmy i~czułość. Dolna~granica: TPR~=~#N.tpr_bound%. Szacunek warunkowy
-      (nie górna granica): TPR~=~#N.tpr% na~#N.n_gold przeróbkach.],
+      odsetek tekstów AI, które przekraczają próg. Poprawka~#box[Rogana–Gladena] przelicza nadwyżkę
+      na~udział, korygując o~fałszywe alarmy i~czułość. Dolna~granica:~TPR~=~#N.tpr_bound%. Szacunek
+      warunkowy (nie~górna~granica): TPR~=~#N.tpr% na~#N.n_gold przeróbkach.],
   )
 })
 
 #let detectors = slot("detektory", band("middle"), {
   section[Wybór detektora zmienia wynik]
   block(below: 6mm)[
-    Binoculars i~Fast-DetectGPT na polskim modelu Bielik są na zbiorze PolEval Śmigiel równie dobre jak
+    Binoculars i~Fast-DetectGPT na polskim modelu Bielik są na~zbiorze PolEval Śmigiel równie dobre jak
     Pangram (AUC~#box[#N.auc_bielik_smigiel_min–#N.auc_bielik_smigiel_max]), ale nie odróżniają
-    przeróbek GPT od oryginałów (AUC~#box[#N.auc_bielik_gold_min–#N.auc_bielik_gold_max]).
+    przeróbek GPT od~oryginałów (AUC~#box[#N.auc_bielik_gold_min–#N.auc_bielik_gold_max]).
   ]
   image("figures/auc.pdf")
-  v(6mm)
   text(weight: "bold")[Detektor trzeba sprawdzić na tekstach z~badanej dziedziny: wybrany tylko na
     podstawie Śmigiela pokazałby, że wzrostu prawie nie ma.]
 })
@@ -213,14 +212,13 @@
     columns: (1fr, D.figures_mm.yearly.at(0) * 1mm),
     column-gutter: 8mm,
     {
-      set par(leading: 0.3em)
-      text(size: T("small"), fill: muted)[Dolna granica udziału tekstów AI w~latach #box[2023–2025]
+      text(size: T("small"), fill: muted)[Dolna granica udziału tekstów AI (krok~4), #box[2023–2025]
         (#N.ci_level%~CI):]
-      v(3mm)
+      v(1mm)
       text(size: T("heading"), weight: "bold")[#N.all_pi_min%]
       linebreak()
       text(size: T("small"))[cała próba #ci(N.all_pi_min_low, N.all_pi_min_high)]
-      v(3mm)
+      v(1mm)
       text(size: T("heading"), weight: "bold")[#N.s1_pi_min%]
       linebreak()
       text(size: T("small"))[największe (S1) #ci(N.s1_pi_min_low, N.s1_pi_min_high)]
@@ -232,9 +230,9 @@
 #let limits = slot("ograniczenia", band("bottom"), {
   section[Ograniczenia]
   list(
-    [Czułość znamy tylko dla przeróbek jednego modelu (#box[GPT-4.1-mini]).],
+    [Czułość znamy tylko dla przeróbek jednego modelu, a~w~danych jest inna.],
     [Korelacja w~czasie, nie dowód: ten sam wzrost dałaby też zmiana szablonu lub działu strony.],
-    [Próba celowa, bez uogólnień na polskie media.],
+    [Próba celowa, bez uogólnień na~polskie~media.],
   )
 })
 
@@ -258,8 +256,8 @@
   hero,
   grid(columns: (1fr, 1fr), column-gutter: 16mm, method, detectors),
   grid(
-    columns: (D.figures_mm.yearly.at(0) * 1mm + 105mm, 1fr, 72mm),
-    column-gutter: 12mm,
+    columns: (D.figures_mm.yearly.at(0) * 1mm + 105mm, 1fr, 75mm),
+    column-gutter: (12mm, 9mm),
     pooled, limits, links,
   ),
 )

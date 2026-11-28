@@ -6,11 +6,12 @@
     ],
     "min_font_pt": 22.0,
     "texts": [
+      " (szacunek warunkowy)",
+      "$b$: 2020–2022 (przed ChatGPT)",
+      "$r$: 2023–2025",
       "0",
       "10",
       "20",
-      "2020–2022 (przed ChatGPT)",
-      "2023–2025",
       "30",
       "37 serwisów z co najmniej 50 tekstami w obu okresach; pogrubione: największe (S1)",
       "40",
@@ -111,5 +112,5 @@
       "wąsy: 95% CI"
     ]
   },
-  "_inputs": "480fb8f53bcb49fa"
+  "_inputs": "1a847434ada7269f"
 }
