@@ -6,13 +6,14 @@ Wynik trzech rund pytań (28.11.2026). Źródła treści: `docs/paper/overleaf/p
 
 - **Język:** polski. **Odbiorcy:** studenci i pracownicy Katedry Sztucznej Inteligencji PWr.
 - **Teza (nagłówek):** „Masowe publikowanie tekstów AI widać w 2 z 37 serwisów, ale nie w największych.”
-  Podtytuł doprecyzowuje: zmianynaziemi.pl ma co najmniej 30% (lata 2023–24, przy dowolnej czułości), goniec.pl ok. 50% (przy czułości z przeróbek).
+  Karty obok wykresu doprecyzowują: zmianynaziemi.pl ma co najmniej 29,8% (lata 2023–24, przy dowolnej czułości), goniec.pl ok. 50% tylko jako szacunek warunkowy (przy dowolnej czułości co najmniej 7,5%).
 - **Tytuł:** pytanie z preprintu.
 - **Pojęcia:** „tekst AI” zdefiniowany raz, w widocznym miejscu, jako *tekst, który detektor ocenia jako generowany przez AI*. Nigdzie nie piszemy „serwis X używa AI”.
+  Osie wykresów pokazują odsetek tekstów oznaczonych przez detektor; udział tekstów AI (po poprawce z kroku 4) podają karty, etykiety przy serwisach masowych i pas dolny.
 - **Jednozdaniowe wyjaśnienia:** FPR, TPR, poprawka Rogana–Gladena (na podstawie `GLOSSARY.md`).
 - **Serwisy:** podawane z nazwy, z jednym zdaniem etycznym: „szacunek statystyczny, nie dowód autorstwa żadnego tekstu”.
 - **Ograniczenia (3):**
-  1. czułość znana tylko dla przeróbek jednego modelu,
+  1. czułość znana tylko dla przeróbek jednego modelu, a w danych inna,
   2. korelacja w czasie, nie dowód (zmiana szablonu lub działu też dałaby skok),
   3. próba celowa, bez uogólnień na polskie media.
 - **Wynik dla całej próby:** blok liczbowy z dolną granicą 4,0% [2,4; 6,1] dla całej próby i 1,8% [0,3; 3,4] dla S1.
@@ -23,16 +24,16 @@ Wynik trzech rund pytań (28.11.2026). Źródła treści: `docs/paper/overleaf/p
 
 - **A1 pionowo**, 594 × 841 mm, biała karta, bez spadu, margines bezpieczny 20 mm.
 - **Krój:** Helvetica Neue, w plakacie i na wykresach. Min. rozmiary: tytuł ≥ 90 pt, nagłówki ≥ 48 pt, tekst ≥ 28 pt, podpisy i osie ≥ 22 pt.
-- **Paleta:** szarości i jeden akcent, czerwień PWr `#AF1C05` (serwisy masowe, linia 20%, kluczowe liczby). Polski zapis liczb (przecinek dziesiętny).
+- **Paleta:** szarości i jeden akcent, czerwień PWr `#AF1C05` (serwisy masowe, ich udział i kluczowe liczby). Polski zapis liczb (przecinek dziesiętny).
 - **Układ „billboard”, od góry:**
   1. Nagłówek (~8%): tytuł, 4 autorów, AMC, loga PWr i KSI.
   2. Teza i wykres główny (~40%).
-  3. Dwie kolumny (~37%): lewa „Jak mierzymy bez etykiet” (schemat w 4 krokach), prawa „Wybór detektora zmienia odpowiedź”.
-  4. Pas dolny (~15%): wynik dla całej próby, ograniczenia, QR do repo, informacja o użyciu AI.
+  3. Dwie kolumny (~37%): lewa „Jak mierzymy bez etykiet” (schemat w 4 krokach), prawa „Wybór detektora zmienia wynik” (brzmienie „…zmienia odpowiedź” nie mieści się w kolumnie).
+  4. Pas dolny (~15%): wynik dla całej próby celowej, ograniczenia, QR do repo, informacja o użyciu AI.
 - **Wykresy (3):**
-  - główny: dumbbell, odsetek tekstów AI 2020–22 → 2023–25 dla 37 serwisów, posortowany według nadwyżki, z pasem marginesu dryfu i adnotacjami π_min / π_gold,
+  - główny: dumbbell, odsetek tekstów oznaczonych przez detektor 2020–22 → 2023–25 dla 37 serwisów, posortowany według nadwyżki, z linią podziału na marginesie dryfu i udziałem tekstów AI przy dwóch serwisach masowych (bez linii 20%: próg dotyczy udziału, nie odsetka na osi),
   - AUC Śmigiel vs gold dla 5 detektorów (też dumbbell),
-  - odsetek tekstów AI rok po roku (stały skład 16 serwisów).
+  - odsetek oznaczonych tekstów rok po roku (stały skład 16 serwisów).
 
 ## Technika
 
@@ -50,6 +51,7 @@ Wynik trzech rund pytań (28.11.2026). Źródła treści: `docs/paper/overleaf/p
    - sędzia scala uwagi (`severity`, `criterion`, `evidence`, `fix`), a builder poprawia.
 3. **Stop:** kontrole twarde przechodzą i nie ma uwag `critical` ani `major`, albo minęły 3 iteracje. Uwagi `minor` trafiają do raportu dla zespołu.
 4. **Ślad:** raporty w `docs/poster/review/iter-N/`, commit po każdej iteracji na `poster/start`, bez pusha.
+5. **Wynik:** 3 iteracje i runda końcowa; oceny 6/5/6/5 → 8/7/8/8, bez uwag `critical` i `major`. Drobne poprawki z rundy końcowej (R4-1 – R4-9) naniesiono w sesji głównej.
 
 ## Poza zakresem (później)
 
