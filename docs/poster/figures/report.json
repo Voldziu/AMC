@@ -15,6 +15,7 @@
       "30",
       "37 serwisów z co najmniej 50 tekstami w obu okresach; pogrubione: największe (S1)",
       "40",
+      "Czarne nad linią: udział tekstów AI\nniepewny, dane nie oddzielają\nkilku procent od kilkudziesięciu.",
       "Czerwone liczby: udział tekstów AI\npo poprawce (krok 4). Kolor kropek:\nreguła z ramki „Masowo” obok.",
       "demagog.org.pl",
       "dziennik-polityczny.com",
@@ -112,5 +113,5 @@
       "wąsy: 95% CI"
     ]
   },
-  "_inputs": "1a847434ada7269f"
+  "_inputs": "0e750bf563c6829b"
 }

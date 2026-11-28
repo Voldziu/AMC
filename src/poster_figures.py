@@ -340,6 +340,21 @@ def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
         linespacing=1.25,
         zorder=5,
     )
+    # rows money.pl to dziennikwschodni.pl, right of their dots (all below 17%); the sentence is
+    # the preprint's on the 12 sites above the drift margin that are not mass
+    ax.text(
+        20.6,
+        y[8],
+        "Czarne nad linią: udział tekstów AI\n"
+        "niepewny, dane nie oddzielają\n"
+        "kilku procent od kilkudziesięciu.",
+        ha="left",
+        va="top",
+        fontsize=FS["note"],
+        color=MUTED,
+        linespacing=1.25,
+        zorder=5,
+    )
     ax.set_xlim(0, xmax)
     ax.set_ylim(-0.6, n - 0.4)
     ax.set_xticks(range(0, 41, 10))
@@ -511,8 +526,8 @@ def fig_yearly(A: P.Analysis, report: dict) -> None:
         f"Stały skład {len(A.balanced)} serwisów: wzrost od 2024 r.",
         ha="left",
         va="top",
-        fontsize=FS["note"],
-        color=MUTED,
+        fontsize=FS["label"],
+        color=INK,
     )
     years = t.index.to_numpy()
     rate = 100 * t["odsetek"].to_numpy()
@@ -535,13 +550,15 @@ def fig_yearly(A: P.Analysis, report: dict) -> None:
         color = BEFORE if x <= 2022 else INK
         ax.vlines(x, lo, hi, color=color, lw=2.2, zorder=2)
         ax.plot(x, v, "o", ms=11, color=color, zorder=3)
+    # each value centred above its own whisker, so it cannot be read as the neighbouring year's
     for x in (2024, 2025):
         v = 100 * t.loc[x, "odsetek"]
+        hi = 100 * t.loc[x, "high"]
         ax.text(
-            x - 0.12,
-            v,
+            x,
+            hi + 0.3,
             f"{pl(v)}%",
-            ha="right",
+            ha="center",
             va="bottom",
             fontsize=FS["note"],
             color=INK,

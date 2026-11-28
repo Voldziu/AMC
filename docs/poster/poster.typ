@@ -104,14 +104,15 @@
     [≥ #N.zmn_pi_min_low%],
     [zmianynaziemi.pl],
     [artykułów z~lat #box[2023–2024] (z~2025~r. brak danych) to teksty AI przy dowolnej czułości
-      detektora, o~ile bez~AI poziom bazowy serwisu by się nie zmienił.],
+      detektora, o~ile bez~AI poziom bazowy (krok~2) by się nie zmienił.],
   ),
   6mm,
   stat(
     [≈ #N.gon_pi_gold%],
     [goniec.pl #text(weight: "regular", fill: muted)[(szacunek warunkowy)]],
-    [artykułów z~lat #box[2023–2025] to teksty AI przy czułości zmierzonej na przeróbkach newsów przez
-      #box[GPT-4.1-mini] z~zachowaniem cytatów\; przy tej czułości co~najmniej #N.gon_pi_gold_low%.],
+    [artykułów z~lat #box[2023–2025] to teksty AI (co~najmniej~#N.gon_pi_gold_low%) przy czułości
+      z~przeróbek newsów przez #box[GPT-4.1-mini] z~zachowaniem cytatów\; przy~dowolnej~czułości
+      co~najmniej #N.gon_pi_min_low%.],
   ),
   4mm,
   block(inset: (left: 8mm), text(size: T("small"), fill: muted)[
@@ -170,7 +171,7 @@
 
 #let method = slot("metoda", band("middle"), {
   section[Jak mierzymy bez etykiet]
-  block(below: 4mm)[
+  block(below: 6mm)[
     #N.n_articles artykułów z~#N.n_sites serwisów (Common Crawl, #box[2020–2025]), bez informacji, kto je
     napisał. Wnioskujemy więc o~całym serwisie, nie o~pojedynczych tekstach.
   ]
@@ -195,8 +196,8 @@
   section[Wybór detektora zmienia wynik]
   block(below: 6mm)[
     Binoculars i~Fast-DetectGPT na polskim modelu Bielik są na~zbiorze PolEval Śmigiel równie dobre jak
-    Pangram (AUC~#box[#N.auc_bielik_smigiel_min–#N.auc_bielik_smigiel_max]), ale nie odróżniają
-    przeróbek GPT od~oryginałów (AUC~#box[#N.auc_bielik_gold_min–#N.auc_bielik_gold_max]).
+    Pangram (AUC~#box[#N.auc_bielik_smigiel_min–#N.auc_bielik_smigiel_max] wobec~#N.auc_pangram_smigiel),
+    ale nie odróżniają przeróbek~GPT od~oryginałów (AUC~#box[#N.auc_bielik_gold_min–#N.auc_bielik_gold_max]).
   ]
   image("figures/auc.pdf")
   text(weight: "bold")[Detektor trzeba sprawdzić na tekstach z~badanej dziedziny: wybrany tylko na
@@ -207,7 +208,7 @@
 // Cała próba, ograniczenia, materiały
 // ---------------------------------------------------------------------------
 #let pooled = slot("cała próba", band("bottom"), {
-  section[W całej próbie]
+  section[W całej próbie celowej]
   grid(
     columns: (1fr, D.figures_mm.yearly.at(0) * 1mm),
     column-gutter: 8mm,
@@ -215,11 +216,11 @@
       text(size: T("small"), fill: muted)[Dolna granica udziału tekstów AI (krok~4), #box[2023–2025]
         (#N.ci_level%~CI):]
       v(1mm)
-      text(size: T("heading"), weight: "bold")[#N.all_pi_min%]
+      text(size: T("heading"), weight: "bold", fill: accent)[#N.all_pi_min%]
       linebreak()
       text(size: T("small"))[cała próba #ci(N.all_pi_min_low, N.all_pi_min_high)]
       v(1mm)
-      text(size: T("heading"), weight: "bold")[#N.s1_pi_min%]
+      text(size: T("heading"), weight: "bold", fill: accent)[#N.s1_pi_min%]
       linebreak()
       text(size: T("small"))[największe (S1) #ci(N.s1_pi_min_low, N.s1_pi_min_high)]
     },
