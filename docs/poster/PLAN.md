@@ -43,12 +43,12 @@ Wynik trzech rund pytań (28.11.2026). Źródła treści: `docs/paper/overleaf/p
 ## Workflow weryfikujący
 
 1. **Fundament (sesja główna):** wykresy, `numbers.json`, `docs/poster/check.py` (kontrole twarde), szkielet `poster.typ` v0.
-2. **Pętla (workflow, 5 iteracji w jednym uruchomieniu):**
+2. **Pętla (workflow, 3 iteracje w jednym uruchomieniu, plus runda końcowa samej recenzji):**
    - kontrole twarde: wymiary A1, osadzone fonty, minimalne rozmiary czcionek, tekst w marginesie, każda liczba z `numbers.json` obecna w preprincie i brak liczb w `.typ` spoza JSON-a,
    - 4 recenzentów równolegle, po jednym kryterium: hierarchia (test 10 sekund), wizualizacja, zwięzłość i język, wierność (adwersarz),
    - recenzenci widzą tylko PNG (z 2 m, z 1 m, z bliska, wycinki sekcji), swoje kryterium, preprint i `GLOSSARY.md`; recenzent wierności dodatkowo `numbers.json`,
    - sędzia scala uwagi (`severity`, `criterion`, `evidence`, `fix`), a builder poprawia.
-3. **Stop:** kontrole twarde przechodzą i nie ma uwag `critical` ani `major`, albo minęło 5 iteracji. Uwagi `minor` trafiają do raportu dla zespołu.
+3. **Stop:** kontrole twarde przechodzą i nie ma uwag `critical` ani `major`, albo minęły 3 iteracje. Uwagi `minor` trafiają do raportu dla zespołu.
 4. **Ślad:** raporty w `docs/poster/review/iter-N/`, commit po każdej iteracji na `poster/start`, bez pusha.
 
 ## Poza zakresem (później)
