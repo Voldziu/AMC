@@ -61,7 +61,7 @@
 // ---------------------------------------------------------------------------
 #let header = slot("nagłówek", band("header"), {
   // inset: ascenders of the title rise above the cap-height line box; keep them out of the margin
-  block(below: 5mm, inset: (top: 2.2mm), {
+  block(below: 9mm, inset: (top: 2.2mm), {
     set par(leading: 0.16em)
     text(size: T("title"), weight: "bold", tracking: -0.01em)[Ile polskich serwisów newsowych publikuje masowo teksty AI?]
   })
