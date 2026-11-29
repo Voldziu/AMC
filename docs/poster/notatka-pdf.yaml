@@ -1,0 +1,10 @@
+# Ustawienia PDF notatki. Z katalogu docs/poster:
+#   pandoc notatka.md -t typst -s --metadata-file=notatka-pdf.yaml -o build/notatka.typ
+#   typst compile --root . build/notatka.typ notatka.pdf
+papersize: a4
+mainfont: "Helvetica Neue"
+fontsize: 10pt
+lang: pl
+margin:
+  x: 18mm
+  y: 15mm
