@@ -1,12 +1,12 @@
 {
   "page_mm": [594, 841],
   "margin_mm": 20,
-  "gap_mm": 10,
+  "gap_mm": 9,
   "bands_mm": {
-    "header": 73,
+    "header": 75,
     "hero": 380,
     "middle": 210,
-    "bottom": 108
+    "bottom": 109
   },
   "font": "Helvetica Neue",
   "colors": {

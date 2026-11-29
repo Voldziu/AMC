@@ -61,20 +61,24 @@
 // ---------------------------------------------------------------------------
 #let header = slot("nagłówek", band("header"), {
   // inset: ascenders of the title rise above the cap-height line box; keep them out of the margin
-  block(below: 7mm, inset: (top: 2.2mm), {
+  block(below: 5mm, inset: (top: 2.2mm), {
     set par(leading: 0.16em)
     text(size: T("title"), weight: "bold", tracking: -0.01em)[Ile polskich serwisów newsowych publikuje masowo teksty AI?]
   })
   grid(
-    columns: (1fr, auto, auto, auto),
+    columns: (1fr, auto, auto),
     column-gutter: 8mm,
     align: horizon,
-    text(size: T("lead"), fill: muted)[
-      Mikołaj Machalski · Mikołaj Czachorowski · Wojciech Makowski · Jan Szyndlarewicz
-    ],
-    text(size: T("lead"), fill: muted)[AMC],
-    image("assets/ksi_logo.png", height: 13mm),
-    image("assets/pwr_logo.svg", height: 13mm),
+    {
+      set par(leading: 0.3em)
+      text(size: T("lead"), fill: muted)[
+        Mikołaj Machalski · Mikołaj Czachorowski · Wojciech Makowski · Jan Szyndlarewicz
+      ]
+      linebreak()
+      text(size: T("small"), fill: muted)[Analiza Mediów Cyfrowych · 2026]
+    },
+    image("assets/ksi_logo.png", height: 16mm),
+    image("assets/pwr_logo.svg", height: 16mm),
   )
 })
 
@@ -243,7 +247,7 @@
   v(2mm)
   text(size: T("tiny"), fill: muted)[kod, dane, preprint]
   v(4mm)
-  text(size: T("tiny"), fill: muted)[Plakat przygotowano z~pomocą asystenta AI (Claude); treść zredagował zespół.]
+  text(size: T("tiny"), fill: muted)[Plakat stworzony z~pomocą AI]
 })
 
 // ---------------------------------------------------------------------------
