@@ -50,10 +50,10 @@ _Avoid_: tekst syntetyczny, parafraza
 ## Szacunki udziału
 
 **Udział tekstów AI**:
-Odsetek tekstów AI wśród artykułów serwisu, przeliczony z odsetka oznaczonych tekstów poprawką Rogana–Gladena. Podajemy go jako dolną granicę udziału albo jako szacunek przy czułości z przeróbek.
+Odsetek tekstów AI wśród artykułów serwisu, przeliczony z odsetka oznaczonych tekstów poprawką Rogana–Gladen. Podajemy go jako dolną granicę udziału albo jako szacunek przy czułości z przeróbek.
 _Avoid_: odsetek tekstów AI (myli się z odsetkiem oznaczonych)
 
-**Poprawka Rogana–Gladena**:
+**Poprawka Rogana–Gladen**:
 Przeliczenie odsetka oznaczonych tekstów na udział tekstów AI z uwzględnieniem fałszywych alarmów i czułości detektora.
 _Avoid_: estymator ACC (na plakacie)
 

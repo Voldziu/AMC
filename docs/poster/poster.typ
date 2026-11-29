@@ -190,7 +190,7 @@
       sygnał, gdy przekracza margines~dryfu #N.delta~pp: #N.drift_pctl.~percentyl zmian między latami
       bez AI.],
     step(4)[*Udział tekstów AI* #emph[π]~=~(#emph[r]~−~#emph[b])/(TPR~−~#emph[b]). Czułość TPR to
-      odsetek tekstów AI, które przekraczają próg. Poprawka~#box[Rogana–Gladena] przelicza nadwyżkę
+      odsetek tekstów AI, które przekraczają próg. Poprawka~#box[Rogana–Gladen] przelicza nadwyżkę
       na~udział, korygując o~fałszywe alarmy i~czułość. Dolna~granica:~TPR~=~#N.tpr_bound%. Szacunek
       warunkowy (nie~górna~granica): TPR~=~#N.tpr% na~#N.n_gold przeróbkach.],
   )

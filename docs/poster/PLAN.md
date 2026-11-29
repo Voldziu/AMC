@@ -10,7 +10,7 @@ Wynik trzech rund pytań (28.11.2026). Źródła treści: `docs/paper/overleaf/p
 - **Tytuł:** pytanie z preprintu.
 - **Pojęcia:** „tekst AI” zdefiniowany raz, w widocznym miejscu, jako *tekst, który detektor ocenia jako generowany przez AI*. Nigdzie nie piszemy „serwis X używa AI”.
   Osie wykresów pokazują odsetek tekstów oznaczonych przez detektor; udział tekstów AI (po poprawce z kroku 4) podają karty, etykiety przy serwisach masowych i pas dolny.
-- **Jednozdaniowe wyjaśnienia:** FPR, TPR, poprawka Rogana–Gladena (na podstawie `GLOSSARY.md`).
+- **Jednozdaniowe wyjaśnienia:** FPR, TPR, poprawka Rogana–Gladen (na podstawie `GLOSSARY.md`).
 - **Serwisy:** podawane z nazwy, z jednym zdaniem etycznym: „szacunek statystyczny, nie dowód autorstwa żadnego tekstu”.
 - **Ograniczenia (3):**
   1. czułość znana tylko dla przeróbek jednego modelu, a w danych inna,
