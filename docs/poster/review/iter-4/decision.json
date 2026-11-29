@@ -1,0 +1,119 @@
+{
+ "stop": true,
+ "fixes": [
+  {
+   "id": "R4-1",
+   "severity": "minor",
+   "criterion": "Wierność przekazu (scalone z uwagą 1 kryterium „Zwięzłość i język”)",
+   "location": "Pas 2, karta „≈ 50%” goniec.pl: notka (docs/poster/poster.typ l. 113–114).",
+   "instruction": "poster.typ l. 113–114: notkę drugiego stat() (karta goniec.pl) zastąpić tekstem (trzy wiersze źródła, wcięcia jak dziś):\n    [artykułów z~lat #box[2023–2025] to teksty AI (co~najmniej~#N.gon_pi_gold_low%) przy czułości\n      z~przeróbek newsów przez #box[GPT-4.1-mini] z~zachowaniem cytatów\\; przy~dowolnej~czułości\n      co~najmniej #N.gon_pi_min_low%.],\nWartość [≈ #N.gon_pi_gold%], wiersz nazwy z „(szacunek warunkowy)” i pozostałe karty bez zmian. Klucze gon_pi_gold_low (31) i gon_pi_min_low (7,5) już są w numbers.json; nowych nie dodawać. Sprawdzone na próbnej kompilacji z kompletem poprawek R4: notka ma nadal 4 wiersze („artykułów z lat 2023–2025 to teksty AI / (co najmniej 31%) przy czułości z przeróbek newsów / przez GPT-4.1-mini z zachowaniem cytatów; / przy dowolnej czułości co najmniej 7,5%.”), pole „karty” 322,9/339 mm bez zmian, średnik jest w build/poster_text.txt, kontrola liczb przechodzi.",
+   "rationale": "Dwa serwisy z tezy są pokazane różnymi miarami: zmianynaziemi.pl granicą niezależną od czułości, goniec.pl tylko szacunkiem warunkowym. Preprint podaje dla goniec.pl obie liczby obok siebie (π_gold = 50% [31; 77], π_min = 10,9% [7,5; 14,1]), w ograniczeniu 1 pisze „jako wynik podajemy π_min, a π_gold tylko jako szacunek warunkowy”, a w podrozdziale „Inny próg FPR”, że wysokie π_gold przy niskim FPR „najpewniej przeszacowuje udział”. Od R3-1 plakat sam mówi, że czułość w danych jest inna, ale nie pokazuje, ile od niej zależy: przy dowolnej czułości goniec.pl ma co najmniej 7,5%, daleko poniżej progu 20%. Runda 1 odrzuciła tę liczbę jako zagęszczenie karty. Nowe dowody: po scaleniu z uwagą języka 1 notka nie rośnie (4 wiersze, 26 słów wobec 25), bo znika powtórzenie „przy czułości … przy tej czułości”; od R3-1 ograniczenie 1 przeczy założeniu, na którym stoi „≈ 50%”; w 2025 r. goniec.pl ma ok. 36,5% oznaczonych tekstów, więcej niż TPR = 26% (rachunek z rundy 3). Zwrot „przy dowolnej czułości” jest ten sam co w karcie zmianynaziemi.pl, więc karty da się porównać wprost. Z uwagi języka 1 zostają termin z GLOSSARY.md „czułość z przeróbek” i „(co najmniej 31%)” przy „teksty AI”; w wariancie recenzenta wierności nawias stał po „cytatów” i dawał się czytać jako odsetek cytatów. Wersji 3-wierszowej bez 7,5% nie przyjęto, bo wierność ma tu pierwszeństwo przed zwięzłością."
+  },
+  {
+   "id": "R4-2",
+   "severity": "minor",
+   "criterion": "Wizualizacja wyników",
+   "location": "Pas 2, wykres główny: puste pole w wierszach money.pl–dziennikwschodni.pl (src/poster_figures.py, fig_hero, po dopisku „Czerwone liczby…” z l. 329–342, przed ax.set_xlim(0, xmax) w l. 343).",
+   "instruction": "src/poster_figures.py, fig_hero: zaraz po wywołaniu ax.text(20.6, y[2], \"Czerwone liczby: …\", …), przed ax.set_xlim(0, xmax), dodać:\n    # rows money.pl to dziennikwschodni.pl, right of their dots (all below 17%)\n    ax.text(\n        20.6,\n        y[8],\n        \"Czarne nad linią: udział tekstów AI\\n\"\n        \"niepewny, dane nie oddzielają\\n\"\n        \"kilku procent od kilkudziesięciu.\",\n        ha=\"left\",\n        va=\"top\",\n        fontsize=FS[\"note\"],\n        color=MUTED,\n        linespacing=1.25,\n        zorder=5,\n    )\nPodział wierszy dokładnie taki, inny niż u recenzenta: „tekstów AI” zostaje w jednym wierszu (119,8 mm przy 22 pt, krócej niż najdłuższy wiersz pierwszej notki, 125,2 mm). Znaczniki, kolory, skala osi, legenda i pierwsza notka bez zmian. Potem uv run python src/poster_figures.py. Sprawdzone na próbie: notka stoi na prawo od wszystkich kropek (najdalej demagog.org.pl przy 16,8), ok. 1,5 wiersza pod pierwszą notką i ok. 4 wiersze nad podpisem „nadwyżka > 2,9 pp: 17 serwisów”; save() nie zgłasza wyjścia poza figurę, a check.py przechodzi.",
+   "rationale": "Wykres niesie drugą połowę tezy („ale nie w największych”), a nie mówi, że udział tekstów AI w 12 czarnych serwisach nad linią przerywaną (w tym 4 pogrubionych z S1) jest nieznany w szerokim zakresie. Preprint, wyniki dla serwisów: „Dane wskazują w tych serwisach na AI w części tekstów, ale nie pozwalają oddzielić kilku procent od kilkudziesięciu”; aneks: w tych 12 serwisach π_min 3,9–8,3%, π_gold 15,9–46,2%. Rundy 1 i 2 odrzuciły to zdanie w karcie „0 z 11” z braku miejsca i jako zagęszczenie karty, a runda 3 odrzuciła wąsy odsetków i uznała brak niepewności na wykresie za sprawę zespołu. Nowe jest miejsce: puste pole wykresu, bez kosztu w kolumnie kart, bez nowych liczb i znaczników. Notka obejmuje też globalna.info, które preprint uznaje za przypadek nierozstrzygnięty (uwaga wierności 2). Waga obniżona z poważnej na drobną: plakat nie mówi nic sprzecznego z preprintem (abstrakt też pisze tylko, że żaden z największych serwisów nie spełnia kryterium w analizie głównej), karta „0 z 11” podaje zależność od wariantu, a ramka „Masowo” jednostronną ufność; brakowało zastrzeżenia, nie było błędu."
+  },
+  {
+   "id": "R4-3",
+   "severity": "minor",
+   "criterion": "Wierność przekazu",
+   "location": "Pas 4, nagłówek bloku z 4,0% i 1,8% (docs/poster/poster.typ, `pooled`, l. 210).",
+   "instruction": "poster.typ l. 210: section[W całej próbie] → section[W całej próbie celowej]. Bez nawiasu: „próba celowa” to ten sam termin co w ograniczeniu 3 („Próba celowa, bez uogólnień na polskie media.”). Podpisów „cała próba” i „największe (S1)” nie ruszać. Sprawdzone: nagłówek mieści się w jednym wierszu (tusz od x = 20 do ok. 201 mm, kolumna do 293 mm, „Ograniczenia” od 305 mm), pole „cała próba” 105,7/108 mm bez zmian.",
+   "rationale": "W abstrakcie i we wnioskach preprint podaje 4,0% jako wynik „w całej, celowo dobranej próbie”, a w wyniku zbiorczym pisze: „Wynik zbiorczy nie opisuje żadnej populacji serwisów, bo próba jest celowa”. Na plakacie zastrzeżenie stoi tylko w sąsiedniej kolumnie, a „cała próba” (37 porównywalnych serwisów) łatwo wziąć za polskie media albo za 45 serwisów z metody. Brzmienie recenzenta „(celowej)” w nawiasie zastąpiono zwykłym „próbie celowej”; dokładne „W całej, celowo dobranej próbie” też się mieści, ale kończy się 27 mm przed „Ograniczeniami” i z daleka zlewa się z tym nagłówkiem. Ta sama zmiana zamyka uwagę języka 5 (zob. rejected)."
+  },
+  {
+   "id": "R4-4",
+   "severity": "minor",
+   "criterion": "Zwięzłość i język",
+   "location": "Pas 3, „Wybór detektora zmienia wynik”: akapit nad wykresem AUC (docs/poster/poster.typ l. 198–199).",
+   "instruction": "poster.typ l. 198: „Pangram (AUC~#box[#N.auc_bielik_smigiel_min–#N.auc_bielik_smigiel_max]), ale nie odróżniają” → „Pangram (AUC~#box[#N.auc_bielik_smigiel_min–#N.auc_bielik_smigiel_max] wobec~#N.auc_pangram_smigiel), ale nie odróżniają”; l. 199: „przeróbek GPT od~oryginałów” → „przeróbek~GPT od~oryginałów”. Klucz auc_pangram_smigiel („0,80”) już jest w numbers.json. Sprawdzone: akapit ma nadal 4 wiersze („…równie dobre jak Pangram / (AUC 0,79–0,84 wobec 0,80), ale nie odróżniają / przeróbek GPT od oryginałów (AUC 0,49–0,56).”), pole „detektory” 200,1/210 mm bez zmian, kontrola liczb przechodzi.",
+   "rationale": "Przedział stoi tuż po słowie „Pangram”, więc można go przypisać Pangramowi, a zdanie „równie dobre jak Pangram” nie ma w tekście punktu odniesienia. Preprint, podrozdział „Wybór detektora”: „równie dobrze jak Pangram (AUC 0,79–0,84 wobec 0,80)”. Ta sama wartość stoi na wykresie (puste kółko w wierszu Pangrama), więc zdanie i wykres mówią to samo."
+  },
+  {
+   "id": "R4-5",
+   "severity": "minor",
+   "criterion": "Hierarchia informacji i czytelność układu",
+   "location": "Pas 4: liczby 4,0% i 1,8% (docs/poster/poster.typ, `pooled`, l. 218 i 222).",
+   "instruction": "poster.typ l. 218: text(size: T(\"heading\"), weight: \"bold\")[#N.all_pi_min%] → text(size: T(\"heading\"), weight: \"bold\", fill: accent)[#N.all_pi_min%]; l. 222 tak samo: text(size: T(\"heading\"), weight: \"bold\", fill: accent)[#N.s1_pi_min%]. Rozmiar i krój bez zmian; podpisy pod liczbami („cała próba […]”, „największe (S1) […]”) zostają w kolorze ink. Pole „cała próba” 105,7/108 mm bez zmian.",
+   "rationale": "Liczby mają dziś rozmiar, krój i kolor nagłówka sekcji tuż nad nimi (48 pt, pogrubione, ink), więc blok czyta się jak trzy nagłówki, a kluczowe liczby wyglądają inaczej niż w pasie 2. PLAN.md przeznacza akcent m.in. na „kluczowe liczby”, a wynik zbiorczy stoi w abstrakcie i we wnioskach preprintu. Kodowanie zgadza się z dopiskiem na wykresie głównym („Czerwone liczby: udział tekstów AI po poprawce (krok 4)”), bo 4,0% i 1,8% to dolne granice tego udziału. Na próbnym renderze z 3 m czerwień w pasie 4 prowadzi oko do drugiego wyniku i nie konkuruje z tezą."
+  },
+  {
+   "id": "R4-6",
+   "severity": "minor",
+   "criterion": "Hierarchia informacji i czytelność układu",
+   "location": "Pas 4, wykres roczny: tytuł „Stały skład 16 serwisów: wzrost od 2024 r.” (src/poster_figures.py, fig_yearly, fig.text l. 508–516).",
+   "instruction": "src/poster_figures.py, fig_yearly, w wywołaniu fig.text(…) z tytułem: fontsize=FS[\"note\"] → fontsize=FS[\"label\"] (24 pt) oraz color=MUTED → color=INK. Treść i położenie (2 / w, 1 - 1.5 / h, va=\"top\") bez zmian. Szara linia 22 pt nad wykresem głównym zostaje, bo opisuje dane, a nie wniosek. Potem uv run python src/poster_figures.py. Sprawdzone na próbie: tytuł ma 160,9 mm i mieści się w 168 mm szerokości wykresu, nie dotyka podziałki 12 ani napisu „ChatGPT”, save() nie zgłasza wyjścia poza figurę.",
+   "rationale": "Tylko ten tytuł mówi, od kiedy widać wzrost (preprint, wnioski: nadwyżka „staje się wyraźna dopiero w 2024 r.”; wyniki: w stałym składzie „wzrost zaczyna się dopiero w 2024 r.”), a jest złożony najsłabszym stylem plakatu: 22 pt, szary, słabiej niż podziałki osi i etykiety 7,1% i 8,5% (22 pt, ink). 24 pt ink to styl tytułów osi z design.json (figure_pt.label), więc nie dochodzi nowy styl."
+  },
+  {
+   "id": "R4-7",
+   "severity": "minor",
+   "criterion": "Wizualizacja wyników",
+   "location": "Pas 4, wykres roczny: etykiety „7,1%” i „8,5%” (src/poster_figures.py, fig_yearly, pętla for x in (2024, 2025), l. 538–547).",
+   "instruction": "Pętlę zastąpić:\n    for x in (2024, 2025):\n        v = 100 * t.loc[x, \"odsetek\"]\n        hi = 100 * t.loc[x, \"high\"]\n        ax.text(\n            x,\n            hi + 0.3,\n            f\"{pl(v)}%\",\n            ha=\"center\",\n            va=\"bottom\",\n            fontsize=FS[\"note\"],\n            color=INK,\n        )\nLiczby, ylim i reszta wykresu bez zmian. Potem uv run python src/poster_figures.py. Sprawdzone na próbie (razem z R4-6): każda etykieta stoi wyśrodkowana nad własnym wąsem, „7,1%” ok. 4,7 mm pod napisem „ChatGPT” i 1,9 mm nad końcem wąsa, bez kolizji z linią łączącą punkty; save() nie zgłasza wyjścia poza figurę.",
+   "rationale": "Etykiety stoją dziś na lewo od swoich punktów, na ich wysokości, więc „8,5%” wisi nad wąsem 2024 r., a „7,1%” nad punktem 2023 r. (pomiar recenzenta na band4_bottom.png, potwierdzony na renderze). Na najmniejszym wykresie plakatu łatwo przypisać liczby do złych lat; wyśrodkowane nad własnym wąsem są jednoznaczne, a wartości się nie zmieniają."
+  },
+  {
+   "id": "R4-8",
+   "severity": "minor",
+   "criterion": "Zwięzłość i język",
+   "location": "Pas 2, karta zmianynaziemi.pl: notka (docs/poster/poster.typ l. 107).",
+   "instruction": "poster.typ l. 107: „detektora, o~ile bez~AI poziom bazowy serwisu by się nie zmienił.],” → „detektora, o~ile bez~AI poziom bazowy (krok~2) by się nie zmienił.],”. Sprawdzone (także razem z R4-1): notka ma nadal 3 wiersze („…przy dowolnej czułości detektora, o ile / bez AI poziom bazowy (krok 2) by się nie zmienił.”), pole „karty” 322,9/339 mm bez zmian.",
+   "rationale": "Warunek najmocniejszego wyniku opiera się na pojęciu „poziom bazowy”, które plakat definiuje dopiero w kroku 2, a ramka definicji, dopisek na wykresie i pas 4 odsyłają do kroków. Odesłanie pozwala sprawdzić warunek komuś, kto zaczyna od kart; „serwisu” jest zbędne, bo krok 2 mówi o poziomie serwisu."
+  },
+  {
+   "id": "R4-9",
+   "severity": "minor",
+   "criterion": "Hierarchia informacji i czytelność układu",
+   "location": "Pas 3, „Jak mierzymy bez etykiet”: odstęp pod wstępem (docs/poster/poster.typ, `method`, l. 173).",
+   "instruction": "poster.typ l. 173: block(below: 4mm)[ → block(below: 6mm)[. Odstępu kroków (stack spacing: 5mm, l. 179) nie zmieniać. Zmierzone na próbie: między ogonkami ostatniego wiersza wstępu a tekstem kroku 1 jest 3,2 mm światła (do kółka 3,9 mm; dziś 1,2 mm wobec 1,8 mm między wierszami wstępu), pole „metoda” 208,8/210 mm. Zostaje 1,2 mm zapasu, więc w krokach 1–4 nie wolno dodać wiersza.",
+   "rationale": "Kółko kroku 1 stoi bliżej wstępu niż wiersze wstępu między sobą (pomiar na build/full_110.png: 1,2 wobec 1,8 mm), więc w najgęstszym bloku plakatu wstęp zlewa się z listą. Recenzent proponował 6,5 mm (209,3/210 mm); 6 mm daje wyraźny podział i zostawia 1,2 mm zapasu na redakcję."
+  }
+ ],
+ "rejected": [
+  {
+   "finding": "Zwięzłość i język, uwaga 2 [minor]: przebudowa dwóch ostatnich zdań kroku 4 na „Dolną granicę daje TPR = 100%, szacunek warunkowy (nie górną granicę) TPR = 26% na 100 przeróbkach.”",
+   "reason": "Obecne zdania („Dolna granica: TPR = 100%. Szacunek warunkowy (nie górna granica): TPR = 26% na 100 przeróbkach.”) stoją zaraz pod wzorem π = (r − b)/(TPR − b) i zdaniem o poprawce, więc wiadomo, że to założenia o TPR wstawiane do wzoru; tak samo definiuje to GLOSSARY.md („udział tekstów AI przy założeniu, że detektor wykrywa wszystkie teksty AI”). Proponowane zdanie ma w drugim członie elipsę orzeczenia i szyk dopełnienie–podmiot („szacunek warunkowy (nie górną granicę) TPR = 26%”), który czyta się trudniej niż etykieta. To zmiana stylu bez wyraźnego zysku w polu wypełnionym w 99%."
+  },
+  {
+   "finding": "Zwięzłość i język, uwaga 5 [minor]: nagłówek „Wynik zbiorczy” zamiast „W całej próbie”.",
+   "reason": "Ten sam nagłówek zmienia R4-3 (zastrzeżenie o celowej próbie z uwagi wierności 3), a dwie zmiany jednego nagłówka się wykluczają; zastrzeżenie ma pierwszeństwo. „W całej próbie” to brzmienie PLAN.md („wynik dla całej próby”) i czytelny kontrast z wynikami dla serwisów w pasie 2; „wynik zbiorczy” to termin techniczny. 1,8% dla S1 i wykres stałego składu to przekroje tej samej próby (preprint pokazuje S1 w tabeli warstw w podrozdziale „Wynik zbiorczy”), więc nagłówek nie wprowadza w błąd, a powtórzenie „cała próba” w podpisie jest nieszkodliwe."
+  },
+  {
+   "finding": "Wizualizacja wyników, uwaga 3 [minor]: zdjęcie pogrubienia podpisu „Pangram EditLens” na wykresie AUC.",
+   "reason": "Odrzucone w rundach 1 (Wizualizacja F7) i 2 (Wizualizacja F4). Nowy argument (po R3-5 pogrubienie na wykresie głównym znaczy tylko S1) nie zmienia oceny: pogrubienie wskazuje detektor użyty w analizie, który nazywa akapit nad wykresem i ramka „Tekst AI”, każdy wykres ma własny kontekst i legendę, a recenzent sam przyznaje, że nie wprowadza to w błąd."
+  },
+  {
+   "finding": "Wierność przekazu, uwaga 2 [minor]: czwarty wiersz dopisku „globalna.info: na samym progu.” na wykresie głównym.",
+   "reason": "Scalone z R4-2: nowa notka obejmuje wszystkie 12 czarnych kropek nad linią przerywaną, także globalna.info, i mówi, że ich udział jest niepewny, czyli że nie leżą wyraźnie poniżej progu; to istota uwagi. Osobny wiersz dla jednego serwisu dokładałby szczegół (19,5% wobec 20%) do najgęstszego wykresu, a obie notki konkurowałyby o to samo pole. Ustną odpowiedź warto mieć gotową (team_notes)."
+  },
+  {
+   "finding": "Zwięzłość i język, uwaga 1 [minor] (część): skrócenie notki goniec.pl do 3 wierszy bez granicy niezależnej od czułości.",
+   "reason": "Scalone z uwagą wierności 1 w R4-1, bo obie zmieniają tę samą notkę. Z uwagi języka zostają „przy czułości z przeróbek” (termin z GLOSSARY.md), „(co najmniej 31%)” przy „teksty AI” i usunięcie powtórzenia „przy tej czułości”, a zwolnione miejsce bierze granica 7,5%, której czytelnik potrzebuje do oceny „2 z 37”. Notka ma nadal 4 wiersze."
+  },
+  {
+   "finding": "Wierność przekazu, uwaga 3 [minor] (część): brzmienie „W całej próbie (celowej)” z nawiasem.",
+   "reason": "Przyjęte w R4-3 w brzmieniu „W całej próbie celowej”: ten sam termin co w ograniczeniu 3, bez nawiasu w nagłówku 48 pt."
+  },
+  {
+   "finding": "Wizualizacja wyników, uwaga 1 [major] (część): waga poważna i podział wierszy notki.",
+   "reason": "Przyjęte jako drobna poprawka R4-2: plakat mówi to samo co abstrakt i wnioski preprintu, a karta „0 z 11” i ramka „Masowo” już osłabiają odczyt „poniżej 20%”; brakowało zastrzeżenia, nie było błędu. Podział wierszy zmieniony, żeby termin „tekstów AI” nie rozpadał się między wiersze."
+  }
+ ],
+ "team_notes": [
+  "To runda końcowa samej recenzji: workflow skrócono na prośbę użytkownika do 3 iteracji, więc R4-1 – R4-9 (wszystkie drobne) nie zostały naniesione i trafiają do raportu. Sędzia sprawdził wszystkie 9 razem na kopii repozytorium w katalogu tymczasowym (repozytorium bez zmian poza docs/poster/review/iter-4/): uv run python src/poster_figures.py i check.py --renders przechodzą (ALL PASS, 37 liczb, wszystkie w preprincie); pola: nagłówek 72,6/73, teza i wynik 379,5/380, karty 322,9/339, metoda 208,8/210, detektory 200,1/210, cała próba 105,7/108, ograniczenia 99,9/108, materiały 97,6/108 mm. Kto je naniesie, powinien dostać te same liczby i obejrzeć build/render/band2_hero_left.png i band4_bottom.png.",
+  "Nadal otwarte i najważniejsze (z rundy 3): czy π_gold ≈ 50% dla goniec.pl da się utrzymać przy danych tego serwisu z 2025 r. (ok. 36,5% oznaczonych tekstów, więcej niż TPR = 26%). To decyzja o preprincie; za nią poszłyby teza „2 z 37”, karta i etykieta na wykresie głównym. Do tego czasu R4-1 pokazuje w karcie granicę niezależną od czułości (7,5%), tak jak preprint w wynikach dla serwisów.",
+  "GLOSSARY.md, hasło „Tekst AI”: dopisek „(wynik powyżej progu)” nadal przeczy hasłu „TPR” i zdaniu plakatu „Nie każdy tekst AI przekracza próg (krok 1)”; recenzenci języka i wierności zgłaszają to trzecią rundę z rzędu. Hasło „Serwis masowy” nadal nie podaje reguły z jednostronną ufnością 95%.",
+  "„Poprawka Rogana–Gladena”: współautorką jest najpewniej Beth C. Gladen (do potwierdzenia); żeńskiego nazwiska zakończonego spółgłoską się nie odmienia, więc poprawnie byłoby „Rogana–Gladen”. Zmieniać naraz w GLOSSARY.md, preprincie i kroku 4 plakatu albo wcale.",
+  "Niepewność na wykresie głównym: R4-2 dodaje tylko zdanie z preprintu. Jeśli zespół chce ją narysować, wiernym sposobem są przedziały udziału jak na rys. 6 preprintu, nie wąsy odsetków; to zmiana uzgodnionego wykresu.",
+  "Gęstość: tekst ciągły ma ok. 406 słów (górna granica dla A1), dwie trzecie w prawej kolumnie pasa 2 i w metodzie. Po R4-9 metoda ma 1,2 mm zapasu. Przy końcowej redakcji zespołu (PLAN.md) każdy zwolniony wiersz w metodzie warto przeznaczyć na odstęp między krokami (spacing 5 → 8 mm), żeby kroki miały ten sam rytm co punkty ograniczeń.",
+  "Do rozmowy przy plakacie: globalna.info leży na samym progu (dolna granica π_gold 19,5% wobec 20%, w granicach błędu Monte Carlo) i preprint traktuje go jako nierozstrzygnięty; money.pl i dziennik.pl mają szacunek warunkowy ok. 26% i 23%, ale dolny koniec przedziału poniżej 20%. Warto też mieć gotowe wyjaśnienie, czemu goniec.pl liczy się do „2 z 37”, choć przy dowolnej czułości ma co najmniej 7,5%.",
+  "PLAN.md nadal opisuje czerwoną „linię 20%”, „pas marginesu dryfu” i nagłówek „Wybór detektora zmienia odpowiedź”, których na plakacie nie ma (rundy 1 i 3); warto poprawić PLAN.md, żeby opisywał plakat.",
+  "Plik docs/poster/review/iter-4/summary.md nie powstał: subagent nie zapisuje plików raportów .md (jak w rundach 2 i 3). Pełna treść (po polsku, 21 wierszy) jest w polu summary w decision.json; sesja główna może zapisać ją bez zmian jako summary.md."
+ ],
+ "summary": "# Runda 4 (końcowa): decyzja sędziego\n\nOceny: hierarchia 8, wizualizacja 7, zwięzłość i język 8, wierność 8 (runda 3: 7, 7, 8, 7). Kontrole twarde przechodzą. To runda końcowa samej recenzji (workflow skrócony do 3 iteracji), więc poprawki trafiają do raportu dla zespołu. Wszystkie 9 sprawdzono razem na kopii repozytorium: check.py przechodzi, pola się mieszczą (metoda 208,8/210 mm, pozostałe bez zmian).\n\nPrzyjęte (wszystkie drobne):\n- R4-1 (wierność + język): karta goniec.pl podaje też granicę niezależną od czułości („przy dowolnej czułości co najmniej 7,5%”), a znika powtórzenie „przy tej czułości”; nadal 4 wiersze. Preprint za wynik uznaje π_min, a plakat od R3-1 mówi, że czułość w danych jest inna.\n- R4-2 (wizualizacja, obniżone z poważnej): notka przy czarnych kropkach nad linią przerywaną: udział niepewny, dane nie oddzielają kilku procent od kilkudziesięciu (zdanie preprintu; obejmuje 4 serwisy S1 i globalna.info). Plakat nie mówił nic błędnego, brakowało zastrzeżenia.\n- R4-3 (wierność): nagłówek „W całej próbie celowej”; abstrakt i wnioski podają 4,0% z „celowo dobranej”.\n- R4-4 (język): „(AUC 0,79–0,84 wobec 0,80)”, jak w preprincie.\n- R4-5, R4-6 (hierarchia): 4,0% i 1,8% w kolorze akcentu; tytuł wykresu rocznego 24 pt ink, bo niesie wniosek „wzrost od 2024 r.”.\n- R4-7 (wizualizacja): 7,1% i 8,5% nad własnymi wąsami.\n- R4-8 (język): „poziom bazowy (krok 2)” w karcie zmianynaziemi.pl.\n- R4-9 (hierarchia): 6 mm zamiast 4 mm między wstępem metody a krokiem 1.\n\nOdrzucone:\n- Nagłówek „Wynik zbiorczy”: ten nagłówek zmienia R4-3, a „W całej próbie” to brzmienie PLAN.md.\n- Nowe brzmienie końca kroku 4: obecna forma jest jasna pod wzorem, a proponowana elipsa czyta się trudniej.\n- Zdjęcie pogrubienia Pangrama: odrzucone w rundach 1 i 2, brak nowych dowodów.\n- Osobny wiersz o globalna.info: obejmuje go R4-2.\n\nStop: tak (kontrole przechodzą, nie ma uwag krytycznych ani poważnych). Najważniejsze dla zespołu: decyzja o π_gold goniec.pl w preprincie (team_notes)."
+}

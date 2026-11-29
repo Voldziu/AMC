@@ -1,0 +1,142 @@
+{
+ "stop": false,
+ "fixes": [
+  {
+   "id": "R2-1",
+   "severity": "critical",
+   "criterion": "Wierność przekazu (też: wizualizacja wyników, zwięzłość i język)",
+   "location": "Pas 2: ramka definicji, akapit „Masowo” (docs/poster/poster.typ l. 132–133); src/poster_figures.py: numbers() (po kluczu ci_level), fig_hero: dopisek w polu wykresu (l. 302–318) i linie siatki (l. 237).",
+   "instruction": "(a) poster.typ l. 132–133, akapit „Masowo” zastąpić tekstem: [*„Masowo”*: udział tekstów AI po poprawce (krok~4) co najmniej #N.mass_share% w~latach #box[2023–2025], z~jednostronną ufnością #N.site_conf%.] Nie pisać tu „dolna granica” (GLOSSARY rezerwuje to określenie dla π_min). (b) src/poster_figures.py, numbers(): po kluczu \"ci_level\" dodać \"site_conf\": pl(100 - P.DOMAIN_CI[0], 0), czyli „95” (dolny koniec przedziału 5.–95. percentyl to jednostronna granica 95%; liczba jest w preprincie). Nie używać ci_level, bo to dwustronne 95% wyniku zbiorczego. (c) fig_hero, dopisek: obecne ax.text(20.0, y[6], …4 wiersze…, bbox=…) zastąpić wywołaniem ax.text(20.6, y[2], <tekst>, ha=\"left\", va=\"top\", fontsize=FS[\"note\"], color=MUTED, linespacing=1.25, zorder=5) bez argumentu bbox, gdzie <tekst> to trzy wiersze łączone znakiem nowej linii, jak dziś: „Czerwone liczby: udział tekstów AI” / „po poprawce (krok 4). Kolor kropek:” / „reguła z ramki „Masowo” obok.”. Komentarz nad wywołaniem: wiersze pap.pl–lelum.pl, na prawo od ich kropek (wszystkie poniżej 18%). (d) fig_hero l. 237: linie siatki tylko przy 10 i 20: for x in (10, 20): (podziałki 30 i 40 na osi zostają). Etykiet „≥ 29,8%” i „≈ 50%” nie zmieniać. Sprawdzone na próbnym renderze: wiersze dopisku mają 121, 125 i 110 mm przy 22 pt i kończą się przed x = 45; dopisek stoi tuż pod „≈ 50%”, nie dotyka kropek, a linie 30 i 40 nie przecinają już podpisów linii przerywanej. Potem uv run python src/poster_figures.py.",
+   "rationale": "Według preprintu (tabela reguły klasyfikacji, podrozdział o marginesie dryfu) serwis jest masowy, gdy dolny koniec przedziału 90% dla π_min albo π_gold, czyli granica z jednostronną ufnością 95%, wynosi co najmniej 20%; tak liczy domain_shares() w src/paper_figures.py. Z obecnej definicji wychodzi 1 serwis (π_min) albo 14, w tym money.pl i dziennik.pl z S1 (π_gold, aneks preprintu), więc nie da się odtworzyć ani „2 z 37”, ani „0 z 11”, ani kolorów kropek, a dopisek „Kolor kropki też wynika z udziału” opisuje regułę błędnie. Scalono Wierność F1, Wizualizacja F1 (definicja i dopisek) i Język F2; położenie dopisku, brak białej ramki i siatka pochodzą z Hierarchia F2, Wizualizacja F5 i Język F4(2), bo dotyczą tego samego elementu. Ramka rośnie o 1 wiersz; łączne zapełnienie kolumny kart z R2-3, R2-4, R2-5 i R2-7 zmierzone na próbnej kompilacji: 319,9/339 mm."
+  },
+  {
+   "id": "R2-2",
+   "severity": "major",
+   "criterion": "Wizualizacja wyników",
+   "location": "Pas 2, wykres główny: tytuł osi X (src/poster_figures.py, fig_hero l. 230 i l. 323); funkcja save(); pas 4, wykres roczny (fig_yearly l. 477).",
+   "instruction": "(a) fig_hero l. 230: top, bottom, right = 44.0, 26.0, 4.0 (bottom było 24.0). (b) fig_hero l. 323: ax.set_xlabel(\"odsetek tekstów oznaczonych przez detektor [%]\") (188 mm przy 24 pt; oś ma ok. 236 mm). (c) save(): przed fig.savefig dodać kontrolę: fig.canvas.draw(); tb = fig.get_tightbbox(fig.canvas.get_renderer()) (w calach, tylko narysowane elementy); W, H = fig.get_size_inches(); jeśli max(-tb.x0, tb.x1 - W, -tb.y0, tb.y1 - H) * 25.4 > 0.3, zakończyć SystemExit z nazwą wykresu i wartością w mm. Nie sprawdzać pojedynczych obiektów Text z listy texts: matplotlib trzyma niewidoczne etykiety podziałek spoza zakresu osi (np. „1,1” na wykresie AUC), które dają fałszywy alarm. (d) fig_yearly l. 477: place_axes(fig, w, h, 26, 6, 16, 16) (lewy margines 24 → 26 mm), bo kontrola z (c) zgłasza podpis osi Y „oznaczone [%]” 1,2 mm poza figurą. Potem uv run python src/poster_figures.py i uv run python docs/poster/check.py --renders. Sprawdzone na próbie: przy bottom = 24 treść wykresu głównego wychodzi 0,9 mm poza figurę, przy 26 mieści się z zapasem 1,1 mm; wykres roczny przy 26 mm mieści się, AUC bez zmian (zapas 1,0 mm).",
+   "rationale": "Dolne części liter tytułu osi („y” w „oznaczonych”, nawiasy „[%]”) są ucięte na krawędzi figury (potwierdzone na powiększeniu full_110.png), co na najważniejszym wykresie wygląda jak błąd druku. Kontrole twarde sprawdzają tylko rozmiar pisma; kontrola w save() nie pozwoli, żeby obcięcie wróciło niezauważone. Dłuższy podpis wyjaśnia „oznaczone”, zanim czytelnik dojdzie do kroków 1–2."
+  },
+  {
+   "id": "R2-3",
+   "severity": "major",
+   "criterion": "Hierarchia informacji i czytelność układu",
+   "location": "Pas 4: limits i links (docs/poster/poster.typ l. 228–245) oraz kolumny pasa dolnego (l. 258); pas 2: ramka definicji (l. 128).",
+   "instruction": "(a) Ramka definicji, l. 128: set text(size: T(\"small\")) → set text(size: T(\"body\")). (b) limits: usunąć set text(size: T(\"small\")), żeby lista dziedziczyła T(\"body\"); usunąć v(5mm) i zdanie „Plakat przygotowano…”; punkt 3 zastąpić brzmieniem z PLAN.md: [Próba celowa, bez uogólnień na polskie media.]; punkty 1 i 2 bez zmian. (c) links: pod text(size: T(\"tiny\"), fill: muted)[kod, dane, preprint] dodać v(4mm) i text(size: T(\"tiny\"), fill: muted)[Plakat przygotowano z~pomocą asystenta AI (Claude); treść zredagował zespół.] (wyśrodkowane jak reszta pola). (d) l. 258: columns: (D.figures_mm.yearly.at(0) * 1mm + 105mm, 1fr, 72mm) (było 48mm). Kolumny „W całej próbie” nie zwężać: przy 95 mm zamiast 105 mm to pole się przepełnia. Notki pod liczbami kart, zdanie o 9 wariantach i podpisy liczb w „W całej próbie” zostają przy 24 pt jako podpisy. Zmierzone na próbnej kompilacji: ograniczenia 99,9/108 mm (7 wierszy), materiały 106,4/108 mm, cała próba bez zmian 105,3/108 mm; ramka przy 28 pt razem z R2-1, R2-4, R2-5 i R2-7 daje kolumnę kart 319,9/339 mm, czyli ok. 9,5 mm na każdy z dwóch odstępów 1fr.",
+   "rationale": "PLAN.md ustala tekst ≥ 28 pt. Ograniczenia (sekcja z nagłówkiem 48 pt) i ramka z jedyną definicją „tekstu AI” oraz regułą „masowo”, od której zależy teza, mają 24 pt i czytają się jak tekst drugiej kategorii; kontrola type sprawdza tylko skalę, więc tego nie wykrywa. Informacja o użyciu AI zostaje w pasie dolnym, jak chce PLAN.md. Punkt 3 w brzmieniu z PLAN.md (Język F4(3)) jest krótszy."
+  },
+  {
+   "id": "R2-4",
+   "severity": "major",
+   "criterion": "Zwięzłość i język (też: hierarchia, wierność)",
+   "location": "Pas 2: ramka definicji, akapit „Tekst AI” (docs/poster/poster.typ l. 129–130); pas 3: krok 4 (l. 183–186).",
+   "instruction": "(a) Akapit „Tekst AI”: [*„Tekst AI”*: tekst, który detektor Pangram ocenia jako generowany przez AI; może to być też tekst ludzki mocno zredagowany przez AI. To szacunek statystyczny, nie dowód autorstwa żadnego tekstu. Nie każdy tekst~AI przekracza próg (krok~1).] Kolejność zdań taka, żeby „To” odnosiło się do oceny detektora; zdanie etyczne w brzmieniu z PLAN.md. (b) Krok 4 w całości, bez trybu matematycznego: step(4)[*Udział tekstów AI* #emph[π]~=~(#emph[r]~−~#emph[b])/(TPR~−~#emph[b]). Czułość TPR to odsetek tekstów AI, które przekraczają próg. Poprawka Rogana–Gladena przelicza nadwyżkę na udział, korygując o~fałszywe alarmy i~czułość. Dolna~granica: TPR~=~#N.tpr_bound%. Szacunek warunkowy (nie górna granica): TPR~=~#N.tpr% na~#N.n_gold przeróbkach.] „−” to znak minus U+2212, „π” to U+03C0; oba są w Helvetica Neue (próbna kompilacja osadza tylko HelveticaNeue, -Bold, -Italic i -BoldItalic). Zmierzone: akapit „Tekst AI” ma 6 wierszy przy 28 pt; krok 4 nadal 6 wierszy, metoda 206,8/216 mm.",
+   "rationale": "Ramka definiuje „tekst AI” przez ocenę detektora, a krok 4 mówi o tekstach AI, których detektor nie rozpoznaje; przy definicji z ramki zdanie o TPR jest błędnym kołem, a „≈ 50% … to teksty AI” przy ok. 16% oznaczonych wygląda na sprzeczność. Zdanie „Nie każdy tekst AI przekracza próg” i brzmienie TPR z preprintu („odsetek tekstów AI powyżej progu”) oddzielają ocenę detektora od przekroczenia progu, a definicja z PLAN.md zostaje. W tym samym tekście scalono: zdanie etyczne z PLAN.md zamiast dwuznacznego „ocena redakcji” (Język F6), wzór krojem plakatu (Hierarchia F5), twardą spację „Dolna granica” (Język F8), „nie górna granica” z GLOSSARY (Wierność F5) i „na 100 przeróbkach” (model podają karta goniec.pl po R2-5 i ograniczenie 1)."
+  },
+  {
+   "id": "R2-5",
+   "severity": "major",
+   "criterion": "Wierność przekazu (też: zwięzłość i język)",
+   "location": "Pas 2: karta goniec.pl (docs/poster/poster.typ l. 108–113).",
+   "instruction": "(a) Wiersz z nazwą: [goniec.pl #text(weight: \"regular\", fill: muted)[(szacunek warunkowy)]] (mieści się w jednym wierszu 32 pt). (b) Notka: [artykułów z~lat #box[2023–2025] to teksty AI przy czułości zmierzonej na przeróbkach, czyli newsach napisanych od~nowa przez #box[GPT-4.1-mini]\\; przy tej czułości co~najmniej #N.gon_pi_gold_low%.] Średnik po #box[…] zapisać jako \\; (Typst połyka średnik po wyrażeniu, tak jak przy #N.klucz;) i sprawdzić w build/poster_text.txt, że średnik jest w tekście. Notka ma 4 wiersze (było 3). Wartość „≈ 50%”, etykieta na wykresie i legenda bez zmian.",
+   "rationale": "Preprint rozróżnia zmianynaziemi.pl (mocne dowody, granica niezależna od czułości) i goniec.pl (zawsze „prawdopodobnie”, masowy tylko przy czułości z przeróbek; bez tego założenia 10,9%). Na plakacie obie karty wyglądają tak samo, większa liczba stoi przy słabszym przypadku, a kwalifikator był tylko w szarej notce 24 pt. Teraz stoi przy nazwie i czyta się go z tej samej odległości co liczbę. R1 odrzucił warunek w wierszu nazwy, bo się zawijał; ta krótka forma się nie zawija (zmierzone), a recenzent wierności dał nowy argument: wszystkie warianty biorą czułość z tych samych 100 przeróbek, więc nie sprawdzają założenia. Notka objaśnia przy pierwszym użyciu termin „przeróbka” (Język F3), który plakat dotąd tylko powtarzał."
+  },
+  {
+   "id": "R2-6",
+   "severity": "minor",
+   "criterion": "Zwięzłość i język (też: hierarchia)",
+   "location": "Pas 3, „Jak mierzymy bez etykiet”: wstęp i kroki 2–3 (docs/poster/poster.typ l. 170–182).",
+   "instruction": "(a) Drugie zdanie wstępu: [Wnioskujemy więc o~całym serwisie, nie o~pojedynczych tekstach.] (b) Krok 2: $b$ → #emph[b], reszta bez zmian. (c) Krok 3: step(3)[*Nadwyżka #emph[r]~−~#emph[b]* (#emph[r]: odsetek oznaczonych w~latach #box[2023–2025]) jest sygnałem, gdy przekracza margines dryfu #N.delta~pp: #N.drift_pctl.~percentyl zmian między latami bez AI.] Po tej zmianie i R2-4 w poster.typ nie ma trybu matematycznego, więc w PDF znikają fonty NewCMMath. Zmierzone: wstęp i krok 3 po 3 wiersze, metoda 206,8/216 mm.",
+   "rationale": "„Mierzymy … nie pojedyncze teksty” to zła kolokacja; preprint pisze „Wnioskujemy wyłącznie o nadwyżce na poziomie serwisu” (Język F7). „Liczy się ponad margines” można czytać jako odjęcie 2,9 pp, a GLOSSARY i preprint mówią o progu sygnału (Język F5). Symbole były złożone szeryfowym krojem New Computer Modern Math, wbrew jednemu krojowi z PLAN.md (Hierarchia F5)."
+  },
+  {
+   "id": "R2-7",
+   "severity": "minor",
+   "criterion": "Zwięzłość i język",
+   "location": "Pas 2: karta zmianynaziemi.pl, notka (docs/poster/poster.typ l. 104–105).",
+   "instruction": "Notka: [artykułów z~lat #box[2023–2024] (z~2025~r. brak danych) to teksty AI przy dowolnej czułości detektora, o~ile bez AI poziom bazowy serwisu by się nie zmienił.] Wartość i nazwa bez zmian; notka ma 3 wiersze zamiast 4.",
+   "rationale": "„To dolna granica” dubluje znak „≥” i daje „dolnej granicy” drugie znaczenie (koniec przedziału zamiast π_min z GLOSSARY, kroku 4 i pasa 4). Kwalifikator „przy dowolnej czułości” z R1-2 zostaje, a jego kontrast z „(szacunek warunkowy)” w karcie goniec.pl (R2-5) jest teraz wyraźniejszy. Zwolniony wiersz równoważy wiersze dodane przez R2-1 i R2-5."
+  },
+  {
+   "id": "R2-8",
+   "severity": "minor",
+   "criterion": "Wierność przekazu (też: zwięzłość i język)",
+   "location": "Pas 2: linia nad wykresem głównym (src/poster_figures.py, fig_hero l. 385) i zdanie o 9 wariantach (docs/poster/poster.typ l. 117).",
+   "instruction": "(a) fig_hero: f\"{n} serwisów z co najmniej {P.MIN_N} tekstami w obu okresach; pogrubione: największe (S1)\" (318 mm pogrubionym krojem 22 pt, mieści się w 330 mm; oba okresy podaje legenda tuż nad tą linią). (b) poster.typ l. 117: „margines dryfu” → „margines~dryfu”.",
+   "rationale": "Dane sprzed i po 2022 r. ma 42 z 45 serwisów; do porównania wchodzą te z co najmniej 50 tekstami w każdym okresie (preprint, podrozdział o wyłączeniach i tabela wyłączonych serwisów), więc obecna linia podaje zły powód liczby 37 (Wierność F6). Nowe brzmienie usuwa też konstrukcję „przed i po 2022 r.” (Język F8). Twarda spacja nie rozdziela pojęcia „margines dryfu” między wiersze."
+  },
+  {
+   "id": "R2-9",
+   "severity": "minor",
+   "criterion": "Hierarchia informacji i czytelność układu",
+   "location": "docs/poster/poster.typ l. 40: znaczniki listy w „Ograniczeniach” (pas 4).",
+   "instruction": "W set list(marker: …) zmienić square(size: 0.42em, fill: accent) na square(size: 0.42em, fill: muted).",
+   "rationale": "PLAN.md przeznacza czerwień dla serwisów masowych, linii 20% i kluczowych liczb; trzy czerwone kwadraty w prawym dolnym rogu z daleka wyglądają jak kolejne wyniki."
+  },
+  {
+   "id": "R2-10",
+   "severity": "minor",
+   "criterion": "Hierarchia informacji i czytelność układu",
+   "location": "Pas 1: wiersz autorów i loga (docs/poster/poster.typ l. 68–77).",
+   "instruction": "columns: (1fr, auto, auto) → (1fr, auto, auto, auto), a przed image(\"assets/ksi_logo.png\", height: 13mm) dodać element text(size: T(\"lead\"), fill: muted)[AMC]. Zmierzone: nagłówek 72,6/73 mm bez zmian, „AMC” mieści się między autorami a logami.",
+   "rationale": "PLAN.md: nagłówek zawiera tytuł, 4 autorów, AMC oraz loga PWr i KSI; „AMC” brakuje, a afiliację pokazują tylko loga wysokości 13 mm."
+  }
+ ],
+ "rejected": [
+  {
+   "finding": "Hierarchia F3: wyrównanie odstępów między pasami (gap_mm 8 → 10, bands_mm.middle 216 → 210).",
+   "reason": "Kosmetyka kosztem miejsca: metoda zostałaby z 3,2 mm zapasu, a pas 3 niesie poprawki tej rundy (R2-4, R2-6). R2-2 i tak dodaje ok. 2 mm światła pod tytułem osi wykresu głównego. Do ponownej oceny w ostatniej rundzie, gdy treść będzie ustalona."
+  },
+  {
+   "finding": "Wizualizacja F1 (część): etykieta „≈ 50% (≥ 31%)” przy goniec.pl i dopisek „Kolor: udział ≥ 20% z ufnością 95% (liczba po „≥”), nie odsetek z osi.”.",
+   "reason": "„≥ 31%” obowiązuje tylko przy TPR = 26%, a stałoby bez kwalifikatora obok bezwarunkowego „≥ 29,8%”, więc goniec.pl wyglądałby na mocniejszy przypadek. Granica 31% jest w karcie, a dopisek z R2-1 odsyła do reguły w ramce."
+  },
+  {
+   "finding": "Wizualizacja F3: „(pogrubione nad linią przerywaną)” w karcie „0 z 11”.",
+   "reason": "Brak miejsca: po R2-1, R2-3, R2-4 i R2-5 kolumna kart ma 19 mm na dwa odstępy 1fr; jeszcze jeden wiersz zostawiłby ok. 4,7 mm na odstęp i „0 z 11” przykleiłoby się do zdania o wariantach. Linia nad wykresem już mówi „pogrubione: największe (S1)”."
+  },
+  {
+   "finding": "Wizualizacja F4: Śmigiel pełną szarą kropką i bez pogrubienia Pangrama na wykresie AUC.",
+   "reason": "Odrzucone w R1 (Wizualizacja F7) z tych samych powodów (osobne legendy, puste kółka w różnych kolorach); recenzent nie podał nowych dowodów."
+  },
+  {
+   "finding": "Wierność F2 (część): „goniec.pl zawsze tylko „prawdopodobnie”” w zdaniu o wariantach i „(warunkowo)” przy etykiecie na wykresie.",
+   "reason": "„Prawdopodobnie” to etykieta grupy z preprintu, której plakat nie definiuje; sens przenosi „(szacunek warunkowy)” w wierszu nazwy (R2-5) bez dodatkowego wiersza. Etykieta na wykresie zostaje krótka, a dopisek obok odsyła do kart i ramki."
+  },
+  {
+   "finding": "Wierność F3: rozszerzenie ograniczeń 1 („a w danych jest inna”) i 2 („skok w obu serwisach dałaby też zmiana szablonu lub działu”).",
+   "reason": "Punkt 1: odrzucone w R1 (brzmienie z PLAN.md), bez nowych dowodów. Punkt 2: plakat nie pokazuje skoków w poszczególnych serwisach, więc „skok w obu serwisach” odsyłałby do czegoś, czego czytelnik nie widzi; obecne brzmienie oddaje sens PLAN.md."
+  },
+  {
+   "finding": "Wierność F4: „a dane nie odróżniają w nich kilku procent od kilkudziesięciu” w karcie „0 z 11”.",
+   "reason": "Odrzucone w R1 (Wierność F6) bez nowych dowodów. Nadmierną pewność usuwa R2-1: „masowo” znaczy teraz „co najmniej 20% z jednostronną ufnością 95%”, więc „0 z 11” nie znaczy „poniżej 20%”."
+  },
+  {
+   "finding": "Język F6 (część): „ani ocena praktyk redakcji” w zdaniu etycznym.",
+   "reason": "Wraca brzmienie uzgodnione w PLAN.md („szacunek statystyczny, nie dowód autorstwa żadnego tekstu”); przy ramce 28 pt dodatkowy wiersz nie mieści się obok R2-5. Decyzja dla zespołu w team_notes."
+  },
+  {
+   "finding": "Język F3 (2) i F4 (2): „na 100 przeróbkach GPT-4.1-mini” w kroku 4 oraz dopisek „Czerwone liczby i kolor kropek: udział tekstów AI po poprawce (krok 4), nie odsetek z osi.”.",
+   "reason": "Model podają teraz karta goniec.pl (R2-5) i ograniczenie 1, a resztę ostatniego wiersza kroku 4 zajmuje „(nie górna granica)” (R2-4). Dopisek recenzenta przypisywał kolor samemu udziałowi; R2-1 odsyła do reguły z ufnością."
+  },
+  {
+   "finding": "Wizualizacja F2 (część): kontrola obcięcia przez get_window_extent() każdego tekstu z listy texts.",
+   "reason": "Daje fałszywy alarm na niewidocznej etykiecie podziałki „1,1” na wykresie AUC (sprawdzone na próbie); R2-2 używa fig.get_tightbbox(), który bierze tylko narysowane elementy."
+  },
+  {
+   "finding": "Hierarchia F2 (część): x ≈ 21,0, żeby biała ramka dopisku sięgała krawędzi osi.",
+   "reason": "R2-1 usuwa białą ramkę (Wizualizacja F5), więc dopisek stoi na x = 20,6 bez łat na pasach."
+  }
+ ],
+ "team_notes": [
+  "GLOSSARY.md, hasło „Tekst AI”: dopisek „(wynik powyżej progu)” przeczy hasłu „TPR” (przy takiej definicji czułość wynosi z definicji 100%) i temu, jak preprint używa „tekstów ocenianych przez detektor jako generowane przez AI” (udział po poprawce). Plakat po R2-4 mówi „Nie każdy tekst AI przekracza próg”. Warto usunąć ten dopisek ze słownika.",
+  "GLOSSARY.md, hasło „Serwis masowy”: opisuje prawdziwy udział, a klasyfikacja w preprincie (tabela reguły) używa dolnego końca przedziału 90%, czyli jednostronnej ufności 95%. Plakat po R2-1 podaje regułę; warto dopisać ją do słownika, żeby słownik, preprint i plakat mówiły to samo.",
+  "Zdanie etyczne wróciło do brzmienia z PLAN.md. Preprint dodaje „ani oceną praktyk redakcji”; przy ramce 28 pt zmieści się tylko kosztem innego wiersza w kolumnie kart (np. objaśnienia przeróbki w karcie goniec.pl). Do decyzji zespołu.",
+  "Wskazanie 4 serwisów S1 na wykresie („pogrubione nad linią przerywaną” w karcie „0 z 11”) odrzucono z braku miejsca. Kosztuje tyle co objaśnienie przeróbki w karcie goniec.pl (1 wiersz 24 pt); jeśli zespół woli je, można zamienić.",
+  "check.py: kontrola „type” sprawdza skalę w design.json, ale nie to, czy sekcje tekstu używają T(\"body\"); kontrola „source” łapie połknięty średnik tylko po #N.klucz, a nie po #box[…] (próbna kompilacja tej rundy go połknęła). Warto rozszerzyć obie, a kontrolę granic figury z R2-2 zostawić na stałe.",
+  "Do rozmowy przy plakacie: money.pl i dziennik.pl mają szacunek warunkowy ok. 26% i 23%, ale nie są masowe, bo dolny koniec przedziału (ok. 11% i 13%) leży poniżej 20%. Czytelnik może sam policzyć wzór z kroku 4, więc warto mieć to wyjaśnienie gotowe.",
+  "Odstępy między pasami są nierówne (7–9 mm u góry, 14–16 mm między pasami 3 i 4). Zostawiono je, bo pas 3 nie ma zapasu; po ustaleniu treści w ostatniej rundzie można je wyrównać, jeśli metoda i detektory zwolnią miejsce.",
+  "Plik docs/poster/review/iter-2/summary.md nie powstał: narzędzie zapisu zablokowało subagentowi plik raportu .md. Jego pełna treść (po polsku, 22 wiersze) jest w polu summary w decision.json; sesja główna może zapisać ją bez zmian jako summary.md."
+ ],
+ "summary": "# Runda 2: decyzja sędziego\n\nOceny: hierarchia 7, wizualizacja 6, zwięzłość i język 7, wierność 7 (runda 1: 6, 5, 6, 5). Kontrole twarde przechodzą. Runda 2 z 3.\n\nPrzyjęte poprawki (10). Każdą sprawdzono próbną kompilacją plakatu i próbnymi wykresami w katalogu tymczasowym.\n- R2-1, krytyczna: „Masowo” z jednostronną ufnością 95% (nowy klucz site_conf). Dopisek na wykresie odsyła do tej reguły i stoi pod „≈ 50%”, bez białej ramki; linie siatki tylko przy 10 i 20. Bez tej zmiany z plakatu wychodzi 1 albo 14 serwisów masowych, w tym money.pl i dziennik.pl z S1.\n- R2-2, poważna: ucięty tytuł osi wykresu głównego. Dolny margines 26 mm, podpis „odsetek tekstów oznaczonych przez detektor [%]”, kontrola granic figury w save(), lewy margines wykresu rocznego 26 mm.\n- R2-3, poważna: ograniczenia i ramka definicji 28 pt (PLAN.md: tekst ≥ 28 pt). Zdanie o użyciu AI pod QR, kolumna QR 72 mm, punkt 3 w brzmieniu z PLAN.md.\n- R2-4, poważna: „Nie każdy tekst AI przekracza próg” i TPR jako „odsetek tekstów AI, które przekraczają próg”. Zdanie etyczne z PLAN.md, krok 4 bez fontu matematycznego i z „(nie górna granica)”.\n- R2-5, poważna: „goniec.pl (szacunek warunkowy)” w wierszu nazwy i objaśnienie przeróbki w notce.\n- R2-6 do R2-10, drobne: wstęp i krok 3 metody, kursywa Helvetica zamiast fontu matematycznego, krótsza karta zmianynaziemi.pl, dokładna linia nad wykresem („z co najmniej 50 tekstami w obu okresach”), twarde spacje, szare znaczniki listy, „AMC” w nagłówku.\n\nZapełnienie po zmianach (próba): karty 319,9/339, metoda 206,8/216, detektory 206,1/216, cała próba 105,3/108, ograniczenia 99,9/108, materiały 106,4/108, nagłówek 72,6/73 mm.\n\nOdrzucone:\n- Wyrównanie odstępów między pasami: zabrałoby 6 mm z pasa 3, który nie ma zapasu; to kosmetyka.\n- Etykieta „≈ 50% (≥ 31%)”: warunkowa granica obok bezwarunkowej „≥ 29,8%” wzmocniłaby słabszy przypadek.\n- Wskazanie serwisów S1 w karcie „0 z 11”: po ramce 28 pt zostałoby ok. 4,7 mm na odstęp.\n- Kodowanie wykresu AUC, rozszerzenie ograniczenia 1 i dopisek w karcie S1: odrzucone w R1, bez nowych dowodów.\n- „goniec.pl zawsze tylko „prawdopodobnie”” i „skok w obu serwisach”: pojęcia, których plakat nie definiuje ani nie pokazuje.\n- „ani ocena praktyk redakcji”: wraca zdanie uzgodnione w PLAN.md; decyzja dla zespołu.\n\nstop = false: przyjęto poprawkę krytyczną i cztery poważne.\n"
+}

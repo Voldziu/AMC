@@ -1,0 +1,48 @@
+{
+  "page_mm": [594, 841],
+  "margin_mm": 20,
+  "gap_mm": 8,
+  "bands_mm": {
+    "header": 79,
+    "hero": 380,
+    "middle": 210,
+    "bottom": 108
+  },
+  "font": "Helvetica Neue",
+  "colors": {
+    "ink": "#1a1a1a",
+    "muted": "#555555",
+    "accent": "#af1c05",
+    "before": "#8c8c8c",
+    "rule": "#c4c4c4",
+    "faint": "#f2f2f2"
+  },
+  "text_colors": ["ink", "muted", "accent"],
+  "type_pt": {
+    "title": 90,
+    "thesis": 60,
+    "stat": 56,
+    "heading": 48,
+    "lead": 32,
+    "body": 28,
+    "small": 24,
+    "tiny": 22
+  },
+  "figure_pt": {
+    "tick": 22,
+    "label": 24,
+    "note": 22,
+    "legend": 22
+  },
+  "min_pt": {
+    "title": 90,
+    "heading": 48,
+    "body": 28,
+    "any": 22
+  },
+  "figures_mm": {
+    "hero": [330, 339],
+    "auc": [262, 98],
+    "yearly": [168, 86]
+  }
+}

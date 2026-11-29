@@ -1,0 +1,254 @@
+[
+ {
+  "criterion": "Hierarchia informacji i czytelność układu",
+  "score": 6,
+  "verdict": "Test 10 s na poster_far.png. Pytanie: tytuł „Ile polskich serwisów newsowych publikuje masowo teksty AI?”, widoczny od razu. Wynik główny: teza „Masowe publikowanie tekstów AI widać w 2 z 37 serwisów” z czerwonym „2 z 37”, do tego karty ≥ 29,8% i ≈ 50%. Wniosek: druga połowa tezy, „…ale nie w największych”, i karta „0 z 11”. Wniosek metodologiczny widać tylko jako nagłówek „Detektor decyduje o wyniku”.\n\nDroga oka: tytuł → teza → trzy duże czerwone liczby po prawej (≥ 29,8%, ≈ 50%, 0 z 11), mocniejsze od „2 z 37” → czerwone kropki na górze wykresu → nagłówki pasa środkowego → pas dolny. Pytanie, wynik i wniosek da się znaleźć, więc test przechodzi.\n\nKolejność przekazu jest czytelna: pytanie → odpowiedź → dowód → metoda → wynik zbiorczy i ograniczenia. Nagłówki są spójne, a rozmiary pisma i kontrast wystarczają.\n\nOcenę obniżają cztery problemy:\n1. Wykres główny pokazuje surowy odsetek oznaczonych tekstów, karty podają udział po poprawce, a definicja „masowo” nie mówi, której wielkości dotyczy. Kto przyłoży ją do wykresu, zobaczy przy progu 20% jeden serwis masowy zamiast dwóch, a czerwone kropki poniżej progu (krytyczne).\n2. Liczby w kartach (80 pt) są większe niż teza (60 pt) i odciągają wzrok od „2 z 37”.\n3. Dwie bliźniacze karty porównują różne szacunki, a większa liczba należy do słabszego przypadku.\n4. Odstępy są nierówne. Granica pasa środkowego i dolnego po lewej ma ok. 5 mm, tyle co odstęp między krokami metody. W prawej kolumnie pasa 2 zostaje ok. 60 mm pustego pola. Prawe kolumny pasów 2–4 nie mają wspólnej krawędzi.\n\nOcena ścisłego egzaminatora: 6/10.",
+  "findings": [
+   {
+    "severity": "critical",
+    "location": "Pas 2 (teza i wynik): wykres główny hero.pdf, karty liczbowe i ramka definicji. To samo w pasie 4: wykres roczny obok „W całej próbie”.",
+    "problem": "Wyniku „2 z 37” nie da się odczytać z wykresu głównego. Oś i czerwone etykiety pokazują surowy odsetek oznaczonych tekstów (r). Karty obok podają udział po poprawce (π). Ramka definiuje „masowo” jako co najmniej 20% artykułów i nie mówi, której z tych wielkości to dotyczy. Kto przyłoży definicję do wykresu, zobaczy jeden serwis masowy zamiast dwóch, czerwone kropki poniżej progu i czarne kropki dalej w prawo. Łańcuch teza → wykres → karty → definicja się rwie.",
+    "evidence": "Przy czerwonych kropkach stoją „36,5%” (zmianynaziemi.pl) i „15,7%” (goniec.pl), a w kartach obok „≥ 29,8%” i „≈ 50%” dla tych samych serwisów. Ramka: „„Masowo”: co najmniej 20% artykułów serwisu z lat 2023–2025”. Oś: „odsetek tekstów AI w serwisie [%]”. Linię 20 przekracza tylko zmianynaziemi.pl. goniec.pl i trzy puste kółka (pap.pl, nczas.com, elblag.net) leżą poniżej 20 i są czerwone, a globalna.info i demagog.org.pl leżą dalej w prawo i są czarne. W pasie 4 „4,0%” (dolna granica udziału) stoi obok wykresu z osią „teksty AI [%]”. Punkt 2023 na tym wykresie też leży na 4%, a etykiety 7,1% i 8,5% to odsetek oznaczonych, czyli inna wielkość.",
+    "fix": "W src/poster_figures.py zmienić podpis osi wykresu głównego (l. 292) na „odsetek tekstów oznaczonych przez detektor [%]”, a osi wykresu rocznego (l. 503) na „oznaczone [%]”. Etykiety przy czerwonych kropkach (l. 243–254) zamienić na wartości z kart („π ≥ 29,8%”, „π ≈ 50%”) albo usunąć. W poster.typ (l. 123) zmienić definicję na: „„Masowo”: co najmniej 20% artykułów serwisu z lat 2023–2025 to teksty AI po poprawce z kroku 4 (udział π, nie odsetek oznaczonych z osi wykresu).”"
+   },
+   {
+    "severity": "major",
+    "location": "Pas 2: karty liczbowe (≥ 29,8%, ≈ 50%, 0 z 11) wobec tezy",
+    "problem": "Liczby w kartach są większe niż teza. Po tytule najmocniejszym elementem nie jest więc wynik główny „2 z 37”, tylko szczegółowe szacunki dla dwóch serwisów. Trzy czerwone liczby 80 pt rywalizują z tezą o pierwsze spojrzenie. W teście z 3 m oko przeskakuje z „2 z 37” prosto na większe „≥ 29,8%” tuż pod nim.",
+    "evidence": "design.json: type_pt.stat = 80 pt, a thesis = 60 pt. Na band2_hero_right.png cyfry „≥ 29,8%” są ok. 1,3× wyższe niż „2 z 37” w tezie bezpośrednio nad nimi. Trzy liczby kart dają razem znacznie więcej czerwieni niż „2 z 37”.",
+    "fix": "design.json: type_pt.stat 80 → 56 pt. To mniej niż teza (60 pt) i nadal więcej niż nagłówki (48 pt). Odzyskane ok. 2 cm w kolumnie kart przeznaczyć na odstępy (zob. uwagę o prawej kolumnie pasa 2)."
+   },
+   {
+    "severity": "major",
+    "location": "Pas 2: karty zmianynaziemi.pl i goniec.pl",
+    "problem": "Dwie bliźniacze karty pokazują różne wielkości. Pierwsza podaje dolną granicę, która nie zależy od czułości. Druga podaje szacunek warunkowy przy czułości z przeróbek. Większa liczba (≈ 50%) należy do słabszego przypadku. Kto patrzy na same liczby, uzna więc goniec.pl za serwis z większym udziałem AI niż zmianynaziemi.pl. Warunek, który to rozstrzyga, stoi w szarym tekście 24 pt pod nazwą serwisu. Do tego „dolna granica” znaczy w obu kartach co innego.",
+    "evidence": "Karta 1: „≥ 29,8% … To dolna granica: nie zależy od czułości detektora.” Karta 2: „≈ 50% … przy czułości zmierzonej na przeróbkach (dolna granica 31%).” W preprincie przy tym samym założeniu kolejność jest odwrotna: π_min 34,5% wobec 10,9%, a π_gold powyżej 100% wobec 50%. GLOSSARY nazywa „dolną granicą udziału” π_min, a 31% to dolny koniec przedziału π_gold.",
+    "fix": "W poster.typ (l. 99–108) przenieść warunek do pogrubionej linii z nazwą serwisu: „zmianynaziemi.pl, przy dowolnej czułości” oraz „goniec.pl, przy czułości z przeróbek”. W notce karty 2 zamiast „(dolna granica #N.gon_pi_gold_low%)” wstawić przedział #ci(N.gon_pi_gold_low, N.gon_pi_gold_high), zapisany tak jak w pasie dolnym."
+   },
+   {
+    "severity": "major",
+    "location": "Granica pasa 3 i 4, lewa kolumna: koniec sekcji „Jak mierzymy bez etykiet” i nagłówek „W całej próbie”",
+    "problem": "Między pasem metody a pasem wyników jest tyle światła, co między krokami metody. Nagłówek „W całej próbie” wygląda przez to jak piąty punkt metody, a nie początek nowego pasa z wynikiem. Po prawej ta sama granica ma cztery razy więcej światła. Pas dolny nie zaczyna się więc na wspólnej linii i wygląda na doklejony.",
+    "evidence": "Pomiar na build/full_110.png: od dołu wiersza „przez GPT-4.1-mini.” do góry nagłówka „W całej próbie” jest ok. 5 mm, a między krokami 1–4 widać 3–5 mm. Po prawej od przypisu „AUC: szansa…” do nagłówka „Ograniczenia” jest ok. 20 mm. Slot „metoda” jest zapełniony w 99,9% (212,8 z 213 mm), a nominalny odstęp między pasami to 8 mm.",
+    "fix": "Zwiększyć odstęp tylko nad pasem dolnym. W poster.typ (l. 240) ustawić row-gutter: (gap, gap, gap + 6mm). W design.json zmienić bands_mm.middle z 213 na 210 i bottom ze 108 na 105 (sloty dolne potrzebują najwyżej 104,7 mm). 3 mm w kolumnie metody odzyskać, zmieniając w l. 160 block(below: 7mm) pod akapitem wstępu na 4mm. Sumę w kontroli „layout” w check.py dopasować do nowych odstępów."
+   },
+   {
+    "severity": "minor",
+    "location": "Pas 2, prawa kolumna: stos kart, zdanie „Oba serwisy…” i ramka definicji",
+    "problem": "Wszystkie elementy prawej kolumny stoją w równych odstępach ok. 8 mm. Zdanie o 9 wariantach jest więc tak samo blisko karty goniec.pl jak karty „0 z 11” i nie widać, do której należy. Pod ramką definicji zostaje ok. 60 mm pustego pola obok dolnej połowy wykresu, a pasy niżej są ściśnięte.",
+    "evidence": "Pomiar: przerwa między kartą 1 a kartą 2 wynosi 8,1 mm, między kartą 2 a zdaniem 7,9 mm, między zdaniem a kartą 3 7,2 mm. Ramka kończy się ok. 424 mm od góry strony, a oś wykresu głównego na 483 mm. Zdanie zaczyna się na krawędzi czerwonych pasków, a nie na krawędzi tekstu kart.",
+    "fix": "W poster.typ (l. 96–125) zamknąć stos kart w block(height: D.figures_mm.hero.at(1) * 1mm) i rozłożyć elementy przez v(1fr) zamiast spacing: 9mm. Zdanie „Oba serwisy…” postawić 3 mm pod kartą goniec.pl, z wcięciem 8 mm jak tekst kart, a v(1fr) wstawić dopiero za nim. Ramka definicji domknie wtedy pas na wysokości osi wykresu."
+   },
+   {
+    "severity": "minor",
+    "location": "Pasy 2–4: lewe krawędzie prawych kolumn (karty, „Detektor decyduje o wyniku”, „Ograniczenia”)",
+    "problem": "Każdy pas ma inną siatkę kolumn, więc prawa połowa plakatu nie ma wspólnej krawędzi. Najbardziej widać to przy nagłówku „Ograniczenia”, który stoi 25 mm na prawo od nagłówka „Detektor decyduje o wyniku” bezpośrednio nad nim.",
+    "evidence": "Pomiar: karty zaczynają się na x ≈ 361 mm, „Detektor decyduje o wyniku” na x ≈ 306 mm, a „Ograniczenia” na x ≈ 331 mm. Odstępy międzykolumnowe w trzech pasach to 12, 16 i 12 mm (poster.typ l. 137, 243, 246). Na poster_mid.png przesunięcie widać gołym okiem.",
+    "fix": "W poster.typ (l. 245) zmienić szerokość kolumny „cała próba” z D.figures_mm.yearly.at(0) * 1mm + 130mm na + 105mm. „Ograniczenia” zaczną się wtedy na x = 305 mm, w linii z „Detektor decyduje o wyniku”. Kolumna liczb będzie miała 97 mm, a jej najdłuższy wiersz, „największe (S1) [0,3; 3,4]”, ma ok. 93 mm, więc się zmieści."
+   },
+   {
+    "severity": "minor",
+    "location": "Pas 2: teza",
+    "problem": "Łamanie wiersza rozcina kluczową frazę. „2 z 37” zostaje na prawym końcu pierwszego wiersza, tuż nad większymi liczbami kart, a „serwisów” zaczyna drugi wiersz. Najważniejsza liczba nie stoi tam, gdzie oko zaczyna czytać wiersz.",
+    "evidence": "poster_text.txt: „Masowe publikowanie tekstów AI widać w 2 z 37 / serwisów, ale nie w największych.”",
+    "fix": "W poster.typ (l. 131) użyć spacji niełamliwych: #text(fill: accent)[#N.n_stable~z~#N.n_comparable]~serwisów. Teza złamie się wtedy jako „…widać w / 2 z 37 serwisów, ale nie w największych.”. Drugi wiersz będzie miał ok. 410 mm przy 554 mm szerokości, więc teza zostanie w dwóch wierszach."
+   },
+   {
+    "severity": "minor",
+    "location": "Pas 3, prawa kolumna: akapit pod nagłówkiem „Detektor decyduje o wyniku”",
+    "problem": "Drugi, metodologiczny wniosek preprintu ginie jako ostatnie zdanie zwykłego akapitu. Mówi on, że detektor trzeba sprawdzić na tekstach z badanej dziedziny, bo inaczej wynik brzmi „wzrostu prawie nie ma”. Poza tezą na plakacie nie ma miejsca, które czytelnik rozpozna jako wniosek.",
+    "evidence": "Zdanie „Wybrane tylko na Śmigielu pokazałyby, że wzrostu prawie nie ma.” ma 28 pt, zwykłą wagę i zamyka 5-wierszowy akapit. W rozdziale „Wnioski” preprintu walidacja w dziedzinie docelowej to „warunek sensownego wyniku”. Slot „detektory” ma ok. 14 mm wolnego miejsca (199,2 z 213 mm).",
+    "fix": "W poster.typ (l. 183–184) pogrubić to zdanie (*…*) albo wydzielić je jako osobny pogrubiony wiersz z wnioskiem pod wykresem AUC, w wolnych 14 mm."
+   }
+  ]
+ },
+ {
+  "criterion": "Wizualizacja wyników",
+  "score": 5,
+  "verdict": "Trzy wykresy są dobrze dobrane i starannie wykonane. Mają polski zapis liczb, jednostki na osiach, linie odniesienia (rzut monetą, FPR 5%, ChatGPT) i podpisane przedziały 95% na wykresie AUC i rocznym. Wykres główny wprowadza jednak w błąd. Pokazuje surowy odsetek oznaczonych tekstów, a karty obok i definicja „masowo” mówią o udziale po poprawce. Przez to goniec.pl jest czerwony („masowy”) przy 15,7% na osi, poniżej progu 20%, a karta obok podaje „≈ 50%”. Legenda błędnie definiuje puste kółko i przeczy karcie „0 z 11”. Na wykresie głównym nie widać żadnej niepewności. Wykres roczny nie ma przesłania i stoi obok liczby o podobnej nazwie, ale innym znaczeniu. Poprawki są małe (podpisy, etykiety, kreski dryfu) i nie wymagają nowych analiz. Po uwagach 1–4 ocena wzrosłaby do ok. 8.",
+  "findings": [
+   {
+    "severity": "critical",
+    "location": "Pasmo 2, wykres główny: oś X i czerwone etykiety przy kropkach, w zestawieniu z kartami liczbowymi i ramką definicji",
+    "problem": "Wykres główny pokazuje surowy odsetek oznaczonych tekstów (b i r), a karty obok i definicja „Masowo” mówią o udziale po poprawce Rogana–Gladena (π). Obie wielkości nazwano „tekstami AI”, więc czytelnik widzi sprzeczność. Czerwony („masowy”) goniec.pl leży na osi poniżej 20%, a przy kropkach stoją inne liczby niż na kartach tuż obok. Bez kroku 4 z innego pasma nie da się zrozumieć, czemu czerwone są właśnie te kropki. Jest to też niezgodne z PLAN.md.",
+    "evidence": "Oś X: „odsetek tekstów AI w serwisie [%]”. Przy kropkach czerwone „36,5%” (zmianynaziemi.pl) i „15,7%” (goniec.pl), czyli r (etykieta `f\"{pl(r)}%\"` w fig_hero). Karty obok: „≥ 29,8% zmianynaziemi.pl”, „≈ 50% goniec.pl”. Ramka: „„Masowo”: co najmniej 20% artykułów serwisu z lat 2023–2025”. Czerwony goniec.pl (15,7%) leży na lewo od pionowej linii siatki 20, która wygląda jak próg „masowo”. globalna.info (17,3%) i demagog.org.pl (16,8%) leżą dalej w prawo, a są czarne. PLAN.md wymaga „adnotacji π_min / π_gold”, a wykres podpisuje wartości r.",
+    "fix": "W fig_hero (src/poster_figures.py): (1) `ax.set_xlabel(\"odsetek oznaczonych tekstów [%] (przed poprawką)\")`, zgodnie z GLOSSARY (Rogan–Gladen przelicza „odsetek oznaczonych tekstów na udział tekstów AI”). (2) W etykietach ROLE_STABLE zamiast `f\"{pl(r)}%\"` wpisać udział z kart: „≥ 29,8%” dla zmianynaziemi.pl (`row['π_min low']`) i „≈ 50%” dla goniec.pl (`row['π_gold']`). To te same wartości co zmn_pi_min_low i gon_pi_gold w numbers.json. (3) W pustym polu osi (x ≈ 20–45, wiersze globalna.info…nowiny24.pl) dodać `ax.text` 22 pt w kolorze MUTED, w 2–3 wierszach: „Czerwone liczby: udział tekstów AI po poprawce (krok 4). Masowy = udział ≥ 20%, nie odsetek z osi.” Opcjonalnie w legendzie: „2020–2022: fałszywe alarmy (przed ChatGPT)”."
+   },
+   {
+    "severity": "critical",
+    "location": "Pasmo 2, legenda wykresu głównego (puste czerwone kółko) w zestawieniu z kartą „0 z 11”",
+    "problem": "Legenda opisuje puste kółko jako „masowy w części wariantów”. Tak oznaczono jednak tylko trzy serwisy masowe w analizie głównej, które wypadają w części wariantów. Dziewięć innych serwisów też jest masowych w części wariantów i ma zwykłą czarną kropkę, w tym cztery serwisy S1, o których mówi karta obok. Czytelnik, który szuka tych czterech pustych kółek, nie znajdzie ich. Legenda przeczy więc karcie i preprintowi.",
+    "evidence": "Legenda: „kandydat: masowy w części wariantów” (pap.pl, nczas.com, elblag.net). Karta: „0 z 11 największych serwisów (S1) jest masowych w analizie głównej; 4 z nich tylko w pojedynczych wariantach”. Te cztery (money.pl, dziennik.pl, o2.pl, interia.pl, pogrubione) mają zwykłe czarne kropki. Preprint, rys. 8: 14 serwisów jest „masowych” w co najmniej jednym wariancie. roles() w poster_figures.py: kandydat = masowy w analizie głównej, ale nie we wszystkich wariantach.",
+    "fix": "W fig_hero zmienić etykietę czwartego uchwytu legendy na „kandydat: masowy, ale nie w każdym wariancie”. To 44 znaki, ok. 170 mm przy 22 pt, więc mieści się w prawej kolumnie legendy. Samo „masowy” znaczy tu „w analizie głównej”, a czarne serwisy S1 nie są masowe. Dla symetrii pierwszy czerwony uchwyt: „masowy we wszystkich 9 wariantach” (liczba z roles())."
+   },
+   {
+    "severity": "major",
+    "location": "Pasmo 2, wykres główny (punkty bez przedziałów, przerywana linia dryfu) oraz etykieta i karta goniec.pl",
+    "problem": "Na wykresie głównym nie widać żadnej niepewności, są tylko punkty. Margines dryfu pokazano jako kreskę dzielącą posortowaną listę, a nie na skali osi, więc nie widać, jak duże jest 2,9 pp przy danym serwisie. Według preprintu główne źródło niepewności to czułość zmierzona na 100 przeróbkach, a szerokości przedziału, która z niej wynika, nie ma nigdzie na plakacie. Kandydaci mają zostać tylko pustymi kółkami, więc niepewność trzeba pokazać tam, gdzie ustalenia na to pozwalają.",
+    "evidence": "fig_hero rysuje tylko `ax.plot(b, …)` i `ax.plot(r, …)`, bez wąsów. Dryf to jedna `ax.axhline(split, …)` między interia.pl a expressilustrowany.pl. PLAN.md: wykres „z pasem marginesu dryfu”. Karta goniec.pl: „≈ 50% … (dolna granica 31%)”, bez górnego końca, choć preprint podaje 50% [31; 77]. Krok 4: „TPR = 26%” bez [18,4; 35,4]. Preprint: „Przedziały π_gold są szerokie, bo czułość znamy ze 100 przeróbek, i to jest główne źródło niepewności w całym badaniu.”",
+    "fix": "(1) W fig_hero w każdym wierszu krótka pionowa kreska w x = b + 100·A.delta, np. `ax.plot([b + 100 * A.delta] * 2, [yi - 0.3, yi + 0.3], color=MUTED, lw=1.6, zorder=2.5)`. Objaśnić ją jednym zdaniem w dopisku z uwagi 1: „kreska: b + 2,9 pp, zmiana spotykana bez AI”. Czarna kropka za kreską to sygnał, przed nią szum. (2) Etykieta goniec.pl na wykresie: „≈ 50% [31; 77]” (gon_pi_gold_low i gon_pi_gold_high są już w numbers.json). Kartę zostawić bez zmian, bo pole „teza i wynik” jest pełne (382,5/383 mm). (3) Jeśli pole „metoda” (212,8/213 mm) pozwoli: „TPR = 26% [18,4; 35,4]”, z nowymi kluczami z `P.wilson_interval(A.k_tpr, A.n_tpr)`, który daje dokładnie przedział z preprintu."
+   },
+   {
+    "severity": "major",
+    "location": "Pasmo 4, wykres roczny w bloku „W całej próbie” (oś Y, tytuł, linia FPR)",
+    "problem": "Wykres obok liczb zbiorczych pokazuje inną wielkość: surowy odsetek oznaczonych tekstów w stałym składzie 16 serwisów. Nazywa ją jednak niemal tak samo („teksty AI”) jak dolną granicę udziału po poprawce dla 37 serwisów. Wykres nie ma też przesłania. Plakat nigdzie nie mówi, że wzrost zaczyna się dopiero w 2024 r., ani czemu punkt 2023 leży pod linią FPR. Czytelnik porówna „7,1%” i „8,5%” z „4,0%” i nie zrozumie, jak te liczby się do siebie mają.",
+    "evidence": "Oś Y: „teksty AI [%]”, podpisy „7,1%” i „8,5%”. Obok: „Dolna granica udziału tekstów AI, 2023–2025: 4,0% cała próba [2,4; 6,1]”. Punkt 2023 leży dokładnie na 4,0 (panel_2023 = all_pi_min = „4,0”), ok. 20 cm od dużego „4,0%”. Nagłówek „W całej próbie” obejmuje wykres podpisany „16 serwisów z danymi z każdego roku”. Linia „FPR 5%” nie mówi, że to poziom oczekiwany bez AI. Preprint: „W tym stałym składzie wzrost zaczyna się dopiero w 2024 r.”",
+    "fix": "W fig_yearly: (1) zamiast jednego tytułu dwa wiersze: „Wzrost dopiero od 2024 r.” (INK, FS['label']) i pod nim szary „16 serwisów, oznaczone, przed poprawką”. Górny margines osi w `place_axes(fig, w, h, 24, 6, 16, 16)` zwiększyć z 16 do ok. 25 mm. Podpis osi Y może zostać krótki, bo dłuższy nie zmieści się na 54 mm wysokości osi. (2) Podpis linii kropkowanej: „FPR 5% = poziom bez AI” (w dwóch wierszach). „wąsy: 95% CI” przenieść w puste pole nad punktami 2020–2022 (y ≈ 8–13)."
+   },
+   {
+    "severity": "minor",
+    "location": "Pasmo 4, liczby 4,0% i 1,8%; pasmo 2, karty zmianynaziemi.pl i goniec.pl",
+    "problem": "Przy przedziałach w tekście nie ma poziomu ufności. Nawiasy przy 4,0% i 1,8% to dwustronne przedziały 95%, a „≥ 29,8%” i „dolna granica 31%” to jednostronne granice 95%, ale plakat tego nie mówi. „Dolna granica” znaczy raz π_min (czułość 100%), a raz koniec przedziału ufności. Zapis „Dolna granica … 4,0% [2,4; 6,1]” wygląda więc jak granica, która sama ma granice.",
+    "evidence": "Tekst: „Dolna granica udziału tekstów AI, 2023–2025: 4,0% cała próba [2,4; 6,1]”. Karta: „To dolna granica: nie zależy od czułości detektora.” Wykresy podają poziom („(95% CI)”, „wąsy: 95% CI”), tekst nigdzie. Preprint: „z jednostronną ufnością 95% co najmniej 29,8%”, a tab. 5: „Przedziały 95%”.",
+    "fix": "W poster.typ: „cała próba #ci(…)” → „cała próba, 95% CI #ci(…)” (mieści się w jednym wierszu kolumny 130 mm). W karcie zmianynaziemi.pl np. „Dolna granica z 95% ufnością, niezależna od czułości detektora.”, bez wydłużania karty, bo pole jest pełne. Liczbę 95 dodać w numbers() jako nowy klucz (np. „ci”), żeby check.py nadal przechodził."
+   },
+   {
+    "severity": "minor",
+    "location": "Pasmo 3 prawe, wykres AUC: podpisy wierszy i tekst nad wykresem",
+    "problem": "Tekst mówi o „detektorach na polskim modelu Bielik” i podaje zakresy AUC, ale na wykresie słowo „Bielik” nie pada. Z czterech wierszy poza Pangramem tylko trzy mieszczą się w tych zakresach. „Zwykła perplexity” (w preprincie też na Bieliku, ale tylko „dla porównania”) rośnie z 0,71 do 0,77, i nic tego nie objaśnia. Czytelnik nie wie, które wiersze opisuje tekst, i może zapytać, czemu nie wybrano perplexity.",
+    "evidence": "Tekst: „Detektory na polskim modelu Bielik działają na zbiorze PolEval Śmigiel jak Pangram (AUC 0,79–0,84), ale nie odróżniają przeróbek … (AUC 0,49–0,56)”. Wiersze: Binoculars 0,84→0,56, Fast-DetectGPT (bazowy) 0,79→0,49, Fast-DetectGPT (instrukcyjny) 0,80→0,56, zwykła perplexity 0,71→0,77. Preprint: „Detektory poza Pangramem liczone na Bieliku 1,5B” oraz „a dla porównania zwykła perplexity”.",
+    "fix": "W poster.typ zacząć zdanie od nazw z wykresu: „Binoculars i Fast-DetectGPT na polskim modelu Bielik działają…” (pole „detektory” ma 14 mm zapasu). W AUC_ROWS (fig_auc) podpisać ostatni wiersz „perplexity (dla porównania)”. Podpis nie jest dłuższy od „Fast-DetectGPT (instrukcyjny)”, więc oś się nie przesunie."
+   },
+   {
+    "severity": "minor",
+    "location": "Pasmo 2 (wykres główny) i pasmo 3 prawe (wykres AUC): puste kółka i pogrubione podpisy",
+    "problem": "Te same kodowania znaczą co innego na dwóch wykresach. Puste kółko to na głównym „kandydat”, a na AUC zbiór Śmigiel. Pogrubiony podpis to na głównym serwis S1, a na AUC Pangram, i tego drugiego nic nie objaśnia. Szary i czarny są natomiast spójne: szary to odniesienie lub „przed”, czarny to nasz pomiar lub „po”.",
+    "evidence": "fig_hero: kandydat `mfc=\"white\", mec=ACCENT`. fig_auc: Śmigiel `mfc=\"white\", mec=MUTED` oraz `ax.get_yticklabels()[0].set_fontweight(\"bold\")`, bez objaśnienia. Na wykresie głównym: „pogrubione nazwy: 11 największych serwisów (S1)”.",
+    "fix": "W fig_auc narysować Śmigiel tak jak „2020–2022” na wykresie głównym i rocznym: mała pełna szara kropka (`ms=9, mfc=BEFORE, mec=BEFORE`, tak samo w uchwycie legendy). Puste kółko zostanie wtedy tylko dla kandydatów. Usunąć pogrubienie Pangrama, bo to, że analiza używa Pangrama, mówi już ramka „Tekst AI”."
+   },
+   {
+    "severity": "minor",
+    "location": "Pasmo 2, wykres główny: odcinki i kolejność wierszy",
+    "problem": "Wykres nie mówi, że długość odcinka to nadwyżka ani że wiersze są posortowane według niej. Podpis linii przerywanej używa słowa „nadwyżka” i skrótu „pp”, które objaśnia dopiero krok 3 w innym paśmie.",
+    "evidence": "Legenda pokazuje tylko kropki. Podpis linii: „nadwyżka > 2,9 pp: 17 serwisów”. W kodzie jest `d = A.domains.sort_values(\"nadwyżka\", ascending=False)`, ale na wykresie nigdzie tego nie napisano.",
+    "fix": "W fig_hero rozszerzyć szarą linię nad osią do „pogrubione: 11 największych (S1) · odcinek = nadwyżka (pp), od największej”. To ok. 74 znaki, ok. 290 mm pogrubionym krojem 22 pt, więc mieści się w szerokości 330 mm."
+   }
+  ]
+ },
+ {
+  "criterion": "Zwięzłość i język",
+  "score": 6,
+  "verdict": "Plakat ma ok. 330 słów tekstu ciągłego. Nie liczę tytułu, autorów, podpisu QR ani tekstu wykresów; z tytułem i autorami jest ok. 350 słów. Wykresy dodają ok. 105 słów, w tym 37 nazw serwisów. Jak na A1 w układzie „billboard” to nie za dużo. Najgęstsza jest kolumna metody: ok. 117 słów, a pole jest zapełnione w 99,9%, więc poprawki trzeba tam robić bez wydłużania tekstu.\n\nDobór treści jest trafny, zdania są krótkie, a polszczyzna, cudzysłowy i zapis liczb są w większości poprawne. FPR ma jedno jasne zdanie. TPR jest zdefiniowane tylko w nawiasie wewnątrz zdania o poprawce Rogana–Gladena. Samo zdanie o poprawce jest zgodne z GLOSSARY.md, ale niesie dwie definicje naraz.\n\nGłówna słabość to nieprecyzyjne pojęcia w najważniejszym pasie. „Teksty AI” i „dolna granica” znaczą w różnych miejscach co innego, a definicja „masowo” nie mówi, czego ma być 20%. Przez to liczby na wykresie głównym (goniec.pl 15,7%) przeczą kartom (≈ 50%) i progowi 20%.\n\nDo tego dochodzą:\n- symbol r w metodzie, którego plakat nigdzie nie definiuje;\n- margines dryfu: krok 3 go opisuje, ale nie nazywa, a pas 2 używa tej nazwy bez wyjaśnienia;\n- mglista puenta bloku o detektorach i nagłówek odbiegający od PLAN.md;\n- kilka błędów typograficznych: wiszące „w” i zakresy liczb łamane po półpauzie.\n\nPlakat objaśnia pojęcia podręcznikowe (FPR, AUC), a pomija pojęcia własne projektu (margines dryfu, serwis porównywalny, S1). Słuchacze KSI potrzebują odwrotnie.",
+  "findings": [
+   {
+    "severity": "critical",
+    "location": "Pas 2: wykres główny (oś X, etykiety „36,5%” i „15,7%”), karta zmianynaziemi.pl, ramka „Masowo”. Pas 4: oś Y wykresu rocznego",
+    "problem": "„Teksty AI” nazywają na plakacie dwie różne wielkości: surowy odsetek oznaczonych tekstów (wykresy) i udział po poprawce Rogana–Gladena (karty, definicja „masowo”). Definicja „masowo” nie mówi nawet, czego ma być 20%. Czytelnik nie sprawdzi więc tezy na wykresie. goniec.pl leży na 15,7%, czyli poniżej progu 20%, a jest oznaczony jako masowy. globalna.info leży na ok. 17% i masowa nie jest. Według definicji z ramki („tekst AI” to tekst, który detektor ocenia jako AI) karta 1 przeczy preprintowi: w zmianynaziemi.pl oznaczonych jest 36,5%, a nie 29,8%.",
+    "evidence": "Oś X: „odsetek tekstów AI w serwisie [%]”, przy kropkach „36,5%” i „15,7%”. Karty tuż obok: „≥ 29,8% / zmianynaziemi.pl / artykułów z lat 2023–2024 to teksty AI” i „≈ 50% / goniec.pl”. Ramka: „„Masowo”: co najmniej 20% artykułów serwisu z lat 2023–2025.” Słowo „udział” pojawia się dopiero w kroku 4, w innym pasie. W pasie 4 oś „teksty AI [%]” pokazuje 8,5% w 2025 r., a obok stoi „Dolna granica udziału … 4,0%”. Karta 1 podaje lata 2023–2024, reszta plakatu 2023–2025, i nic tego nie wyjaśnia.",
+    "fix": "Rozdzielić nazwy według GLOSSARY.md: surowa wielkość to „odsetek oznaczonych”, wielkość po poprawce to „udział tekstów AI”.\n(1) src/poster_figures.py: oś X wykresu głównego „odsetek oznaczonych tekstów (przed poprawką) [%]”, oś Y wykresu rocznego „oznaczone teksty [%]”.\n(2) poster.typ, notka karty 1: „udział tekstów AI w latach 2023–2024 (z 2025 r. brak danych). To dolna granica: nie zależy od czułości detektora.”\n(3) Ramka: „*„Masowo”*: udział tekstów AI (krok 4) co najmniej #N.mass_share% w latach 2023–2025.”\nPod ramką w prawej kolumnie pasa 2 jest ok. 60 mm wolnego miejsca."
+   },
+   {
+    "severity": "major",
+    "location": "Pas 2: karta „≈ 50% goniec.pl”, czytana razem z kartą 1 i blokiem „W całej próbie”",
+    "problem": "„Dolna granica” ma na plakacie trzy znaczenia. Karta 1 definiuje ją jako wartość niezależną od czułości detektora. Karta 2, tuż pod nią, nazywa tak dolny koniec przedziału dla szacunku przy czułości z przeróbek, a ten od czułości zależy. GLOSSARY.md rezerwuje „dolną granicę udziału” dla π_min. Czytelnik odczyta więc „31%” jako minimum przy dowolnej czułości, a π_min dla goniec.pl to tylko 10,9%. Notka nie mówi też, czego jest ≈ 50% ani z jakich lat.",
+    "evidence": "Karta 1: „To dolna granica: nie zależy od czułości detektora.” Karta 2: „przy czułości zmierzonej na przeróbkach (dolna granica 31%).” Pas 4: „Dolna granica udziału tekstów AI … 4,0%”, czyli π_min jako szacunek punktowy. numbers.json: gon_pi_min = 10,9, gon_pi_gold_low = 31.",
+    "fix": "poster.typ, notka karty 2: „udział tekstów AI w latach 2023–2025 przy czułości zmierzonej na przeróbkach; przy tej czułości co najmniej #N.gon_pi_gold_low%.” Słów „dolna granica” używać tylko dla π_min (karta 1 i pas 4)."
+   },
+   {
+    "severity": "major",
+    "location": "Pas 3, „Jak mierzymy bez etykiet”: kroki 1 i 3. Pas 2: zdanie „Oba serwisy są masowe we wszystkich 9 wariantach…”",
+    "problem": "Wzór w kroku 4 używa symbolu r, którego plakat nigdzie nie definiuje. Krok 3 opisuje margines dryfu, ale go nie nazywa. Pas 2 używa nazwy „margines dryfu” bez wyjaśnienia, więc czytelnik nie połączy jednego z drugim. Dopowiedzenie „2,9 pp, czyli zmiany spotykane między latami bez AI” jest nieprecyzyjne: ta liczba to nie „zmiany”, tylko 95. percentyl zmian. Krok 1 utożsamia teksty sprzed ChatGPT z ludzkimi („To FPR”), ale nie mówi, że to założenie, a na nim stoi cały pomiar bez etykiet.",
+    "evidence": "„Nadwyżka 𝑟 − 𝑏. Wzrost w latach 2023–2025. Liczy się, gdy przekracza 2,9 pp, czyli zmiany spotykane między latami bez AI.” / „(próg detektora, długość tekstu, margines dryfu, definicja „masowo”)” / „Ustawiamy go tak, by przekraczało go 5% tekstów sprzed ChatGPT (2020–2022). To FPR: odsetek tekstów ludzkich…”. GLOSSARY.md: „Margines dryfu: Największa zmiana … (95. percentyl)” oraz „Okres bazowy: … Zakładamy, że teksty z tego okresu napisali ludzie.”",
+    "fix": "Pole „metoda” jest pełne (212,8/213 mm), więc obie nowe wersje mają po 3 wiersze, tyle co obecne.\nKrok 1: „*Próg.* Przekracza go #N.fpr% tekstów sprzed ChatGPT (2020–2022), które uznajemy za ludzkie. To FPR: odsetek tekstów ludzkich błędnie oznaczonych jako AI.”\nKrok 3: „*Nadwyżka $r - b$*, gdzie $r$ to odsetek oznaczonych w latach 2023–2025. Liczy się ponad margines dryfu #N.delta pp: 95. percentyl zmian między latami bez AI.”\nLiczbę 95 dopisać do numbers.json w src/poster_figures.py; jest w preprincie."
+   },
+   {
+    "severity": "major",
+    "location": "Pas 3, prawa kolumna: nagłówek, akapit nad wykresem AUC, podpis „AUC: szansa…”",
+    "problem": "Nagłówek odbiega od ustalonego w PLAN.md („Wybór detektora zmienia odpowiedź”) i gubi słowo „wybór”. „Detektor decyduje o wyniku” brzmi, jakby wynik plakatu był wytworem detektora.\nAkapit niesie wniosek metodologiczny, a jest nieprecyzyjny:\n- „działają … jak Pangram” może znaczyć „działają tak samo”, a chodzi o „równie dobrze”;\n- „od polskich newsów” powinno brzmieć „od oryginałów”, bo przeróbki też są polskimi newsami;\n- zdanie-puenta ma domyślny podmiot („Wybrane”), mówi „wybrane na Śmigielu” i nie mówi, o jaki wzrost chodzi.\nDefinicja AUC jest dla słuchaczy KSI zbędna, bo wystarczy „0,5 = rzut monetą” na wykresie.",
+    "evidence": "„Detektor decyduje o wyniku” / „Detektory na polskim modelu Bielik działają na zbiorze PolEval Śmigiel jak Pangram (AUC 0,79–0,84), ale nie odróżniają przeróbek GPT od polskich newsów (AUC 0,49–0,56). Wybrane tylko na Śmigielu pokazałyby, że wzrostu prawie nie ma.” Preprint: „radzą sobie równie dobrze jak Pangram”, „nie odróżniają przeróbki od oryginału”, „Gdybyśmy wybierali detektor tylko na podstawie Śmigiela, … napisali, że wzrostu prawie nie ma”.",
+    "fix": "Nagłówek: „Wybór detektora zmienia wynik”. Mieści się w jednym wierszu; pełne brzmienie z PLAN.md prawdopodobnie zawinęłoby się do dwóch.\nAkapit: „Detektory na polskim modelu Bielik są na zbiorze PolEval Śmigiel równie dobre jak Pangram (AUC #N.auc_bielik_smigiel_min–#N.auc_bielik_smigiel_max), ale nie odróżniają przeróbek GPT od oryginałów (AUC #N.auc_bielik_gold_min–#N.auc_bielik_gold_max). Detektor wybrany tylko na podstawie Śmigiela pokazałby, że po 2022 r. tekstów AI prawie nie przybyło.”\nUsunąć podpis „AUC: szansa, że…”. Zwalnia kilkanaście mm, a pole ma dziś 13,8 mm zapasu."
+   },
+   {
+    "severity": "minor",
+    "location": "Pas 3, „Jak mierzymy bez etykiet”, krok 4",
+    "problem": "FPR ma własne, jasne zdanie (krok 1), a TPR nie. Definicja TPR siedzi w nawiasie wewnątrz zdania o poprawce Rogana–Gladena, więc jedno zdanie niesie dwie definicje. Zdanie z wartością TPR ma niezręczną składnię: równanie jest dopełnieniem czasownika, a „przez GPT-4.1-mini” można podpiąć pod „zmierzyliśmy”. „Przeróbki” pojawiają się już w karcie goniec.pl, zanim plakat je wyjaśni.",
+    "evidence": "„Poprawka Rogana–Gladena przelicza nadwyżkę na udział, korygując o fałszywe alarmy i czułość TPR (odsetek tekstów AI, które detektor rozpoznaje). TPR = 26% zmierzyliśmy na 100 przeróbkach polskich newsów przez GPT-4.1-mini.”",
+    "fix": "Nagłówek kroku i wzór bez zmian. Treść kroku zastąpić wersją o tej samej liczbie wierszy (6): „Czułość TPR to odsetek tekstów AI, które detektor rozpoznaje: #N.tpr% na #N.n_gold przeróbkach (polskich newsach napisanych od nowa przez GPT-4.1-mini). Poprawka Rogana–Gladena przelicza nadwyżkę na udział, korygując o fałszywe alarmy (b) i czułość (TPR).”"
+   },
+   {
+    "severity": "minor",
+    "location": "Pas 2: teza, karta „0 z 11”, legenda wykresu. Pas 3: zdanie wstępne metody. Pas 4: „największe (S1)”",
+    "problem": "Mianownik głównego wyniku nie jest objaśniony. Metoda mówi o 45 serwisach, teza o 37, a plakat nie mówi, dlaczego 8 odpadło. Pojęcie „serwis porównywalny” z GLOSSARY.md w ogóle się nie pojawia. Z „największymi (S1)” jest podobnie: nie wiadomo, według czego są największe, a S2 i S3 nigdzie nie występują. S1 jest więc kodem wewnętrznym projektu, a nie informacją dla czytelnika.",
+    "evidence": "„35 628 artykułów z 45 serwisów…” wobec „widać w 2 z 37 serwisów”. Dalej: „0 z 11 największych serwisów (S1)”, „pogrubione nazwy: 11 największych serwisów (S1)”, „największe (S1) [0,3; 3,4]”.",
+    "fix": "W ramce definicji dodać jedną linię; prawa kolumna pasa 2 ma na nią miejsce: „*Porównujemy #N.n_comparable z #N.n_sites serwisów*: te, które mają co najmniej 50 tekstów i przed, i po 2022 r. *S1*: największe według rankingu Tranco.” Liczbę 50 dopisać do numbers.json w src/poster_figures.py; jest w preprincie."
+   },
+   {
+    "severity": "minor",
+    "location": "Pas 2: karta „0 z 11”. Pas 3: zdanie wstępne metody i akapit o detektorach",
+    "problem": "Z bliska widać błędy polskiej typografii i składni. Jednoliterowe „w” wisi na końcu wiersza. Dwa zakresy liczb łamią się po półpauzie. W karcie „0 z 11” drugi człon ma pominięte orzeczenie, które musiałoby brzmieć inaczej niż w pierwszym: przy „4 z nich” trzeba „są masowe”, a z pierwszego członu wynika „jest masowych”.",
+    "evidence": "„jest masowych w analizie głównej; 4 z nich tylko w | pojedynczych wariantach.” / „(Common Crawl, 2020– | 2025)” / „(AUC 0,49– | 0,56)”. Znak | to koniec wiersza w renderze.",
+    "fix": "poster.typ: „…; #N.n_s1_mass_any_variant z nich są masowe tylko w~pojedynczych wariantach.” (~ to twarda spacja). Tak samo dodać ~ po innych jednoliterowych wyrazach.\nZakresy zamknąć w box: #box[2020–2025], #box[#N.auc_bielik_gold_min–#N.auc_bielik_gold_max]; tak samo zakres AUC 0,79–0,84."
+   },
+   {
+    "severity": "minor",
+    "location": "Pas 4: blok „W całej próbie”, tytuł wykresu rocznego, punkt 2 ograniczeń",
+    "problem": "Przedziały w nawiasach nie mają opisu, choć wykres obok podpisuje swoje jako „95% CI”. Blok nie mówi, co wynika z wykresu rocznego, a preprint mówi to wprost: nadwyżka staje się wyraźna dopiero w 2024 r. W ograniczeniu 2 nie wiadomo, czego „nie dowód” dotyczy. „Skok” odsyła do czegoś, czego plakat nie pokazuje; skoki w serwisach opisuje tylko preprint.",
+    "evidence": "„4,0% cała próba [2,4; 6,1]”, „1,8% największe (S1) [0,3; 3,4]”. Tytuł wykresu: „16 serwisów z danymi z każdego roku”. Ograniczenie 2: „Korelacja w czasie, nie dowód: skok mogłaby dać też zmiana szablonu strony.” Preprint: „Nadwyżka staje się wyraźna dopiero w 2024 r.” oraz „Mamy korelację w czasie, nie przyczynowość.”",
+    "fix": "poster.typ: „Dolna granica udziału tekstów AI 2023–2025 [95% CI]:”; liczbę 95 wziąć z numbers.json.\nsrc/poster_figures.py: tytuł wykresu rocznego „Stały skład 16 serwisów: wzrost od 2024 r.”; liczba 16 jak dotąd z panelu.\nOgraniczenie 2: „Korelacja w czasie, nie przyczynowość: ten sam wzrost dałaby też zmiana szablonu strony.”"
+   }
+  ]
+ },
+ {
+  "criterion": "Wierność przekazu: zgodność z preprintem, adekwatne przedstawienie ograniczeń i brak wyolbrzymiania wyników.",
+  "score": 5,
+  "verdict": "Liczby są wierne. Każda wartość w numbers.json zgadza się z preprintem (abstrakt, tab. 5–7, aneks), plakat nie podaje niczego spoza preprintu, a teza „2 z 37” ma kwalifikator dla goniec.pl („przy czułości zmierzonej na przeróbkach”). Słabsze są zastrzeżenia. Główna liczba (≥ 29,8% dla zmianynaziemi.pl) traci warunek niezmienionego poziomu bazowego, który preprint dodaje przy każdym jej wystąpieniu. Wykresy nazywają „tekstami AI” surowy odsetek oznaczonych, a karty udział po poprawce. Daje to widoczne sprzeczności: goniec.pl ma 15,7% na wykresie i ≈ 50% w karcie, przy progu 20%. Plakat nie rozróżnia dolnej granicy i szacunku warunkowego, a „dolną granicą” nazywa trzy różne wielkości. Legenda źle definiuje kandydata, a ograniczenia 1 i 2 są łagodniejsze niż w preprincie. Poprawki 1 i 3b dodają po linii w pełnym polu „teza i wynik”. Miejsce daje usunięcie nawiasu w akapicie „Oba serwisy…” i mniejsze odstępy w stosie kart. Ocena surowego egzaminatora: 5/10.",
+  "findings": [
+   {
+    "severity": "critical",
+    "location": "Pas 2 (teza i wynik), karta „≥ 29,8% zmianynaziemi.pl”, notka pod nazwą serwisu (pierwszy stat() w poster.typ)",
+    "problem": "Główna liczba plakatu traci warunek, który preprint dodaje przy każdym jej wystąpieniu. Plakat podaje 29,8% jako bezwarunkową dolną granicę. Według preprintu jest nią tylko wtedy, gdy bez AI poziom bazowy (fałszywe alarmy) serwisu by się nie zmienił, i jest to jednostronna granica 95% przy niezależnych artykułach. Plakat bierze z Wniosków pierwszą połowę zdania („nie zależy od czułości”), a drugą („ale wymaga…”) pomija. Dla zmianynaziemi.pl to istotne: wzrost jest tam skokowy (2024 r.), a dla takich serwisów preprint uznaje zmianę szablonu lub działu za główne alternatywne wyjaśnienie.",
+    "evidence": "Plakat: „artykułów z lat 2023–2024 to teksty AI. To dolna granica: nie zależy od czułości detektora.” Preprint, abstrakt: „co najmniej 29,8% … przy dowolnej czułości detektora, o ile nie zmienił się poziom fałszywych alarmów”. Wnioski: „(jednostronna granica 95%). Ta granica nie zależy od czułości detektora, ale wymaga, by bez AI poziom bazowy serwisu się nie zmienił”. Sekcja 4.4: π_min „jest dolną granicą prawdziwego udziału, ale tylko warunkowo”. Ograniczenie 3: „dla serwisów ze skokowym wzrostem jest ona głównym alternatywnym wyjaśnieniem”. Sekcja 6.4 wymienia zmianynaziemi.pl wśród serwisów ze skokiem.",
+    "fix": "W poster.typ, w pierwszym stat(), zamienić notkę na: „artykułów z lat 2023–2024 to teksty AI. Dolna granica przy dowolnej czułości detektora, o ile bez AI poziom bazowy serwisu by się nie zmienił.” Opcjonalnie dopisać „(jednostronnie 95%)”; wymaga to klucza, np. conf_level = 95, w numbers() w src/poster_figures.py. Miejsce w pełnym polu „teza i wynik” daje usunięcie nawiasu „(próg detektora, długość tekstu, margines dryfu, definicja „masowo”)” z akapitu „Oba serwisy…”."
+   },
+   {
+    "severity": "major",
+    "location": "Pas 2, wykres główny (oś X, czerwone etykiety 36,5% i 15,7%); pas 4, wykres roczny (oś Y, etykiety 7,1% i 8,5%)",
+    "problem": "Wykresy nazywają „tekstami AI” surowy odsetek tekstów oznaczonych przez detektor, łącznie z ok. 5% fałszywych alarmów. Preprint nigdy tak go nie nazywa, tylko pisze „odsetek oznaczonych”. Karty plakatu używają „tekstów AI” dla udziału π po poprawce. GLOSSARY rozróżnia „odsetek” i „udział”, ale na plakacie tej różnicy nie widać, więc ta sama nazwa oznacza dwie wielkości. Czytelnik widzi sprzeczności. Przy goniec.pl wykres ma czerwone „15,7%” tekstów AI, karta ≈ 50%, a definicja „masowo” wymaga ≥ 20%, więc serwis masowy wygląda na niemasowy. Przy zmianynaziemi.pl jest 36,5% wobec ≥ 29,8%. Wykres roczny pokazuje ok. 4–5% „tekstów AI” w latach 2020–2022, choć z założenia to teksty ludzkie (krok 2 sam nazywa je fałszywymi alarmami). Z kolei 8,5% w 2025 r. stoi obok dolnej granicy 4,0%.",
+    "evidence": "hero.pdf: oś „odsetek tekstów AI w serwisie [%]”, etykiety „36,5%” i „15,7%”. yearly.pdf: oś „teksty AI [%]”, etykiety „7,1%” i „8,5%”. Krok 2: „Odsetek oznaczonych tekstów serwisu w latach 2020–2022, czyli jego fałszywe alarmy.” Preprint, rys. 4: „Odsetek tekstów oznaczonych przez Pangram … Odsetki surowe, bez poprawki na skład”. Aneks: kolumny „oznaczone 2020–22” i „oznaczone 2023–25”. Sekcja 6.3: „Oznaczonych jest tam 36,5% tekstów”.",
+    "fix": "W src/poster_figures.py zmienić w fig_hero etykietę osi X (ax.set_xlabel) na „odsetek tekstów oznaczonych [%]”, a w fig_yearly etykietę osi Y (ax.set_ylabel) na „oznaczone [%]”. Napisy są tej samej długości lub krótsze, więc układ się nie zmienia. Określenie „teksty AI” zostawić tylko dla udziału π, w kartach i w bloku „W całej próbie”."
+   },
+   {
+    "severity": "major",
+    "location": "Pas 3, krok 4 (wzór π i TPR = 26%); pas 2, karta „≈ 50% goniec.pl” (drugi stat(), „dolna granica 31%”)",
+    "problem": "Plakat nie mówi, że preprint liczy udział przy dwóch założeniach o czułości: dolną granicę π_min przy TPR = 100% i szacunek warunkowy π_gold przy TPR = 26%. Krok 4 pokazuje tylko wariant TPR = 26%, a liczby 29,8%, 4,0% i 1,8% pochodzą z wariantu TPR = 100%. Wzór z plakatu daje dla zmianynaziemi.pl (36,5 − 3,1)/(26 − 3,1) ≈ 146%, a dla całej próby ok. 18% (π_gold w preprincie to 18,1%), a nie 4,0%. Ponadto „dolna granica” oznacza na plakacie trzy różne wielkości. W karcie goniec.pl „dolna granica 31%” to dolny koniec przedziału π_gold, który zależy od czułości. Stoi tuż pod zdaniem „To dolna granica: nie zależy od czułości detektora”, więc czytelnik uzna 31% za wartość niezależną od czułości. Według GLOSSARY dolną granicą jest π_min, a dla goniec.pl wynosi ona tylko 10,9% [7,5; 14,1], czyli poniżej progu 20%. Słowa „szacunek warunkowy” plakat nie używa nigdzie.",
+    "evidence": "Krok 4: „π = (r − b)/(TPR − b) … TPR = 26% zmierzyliśmy na 100 przeróbkach”. Karta: „przy czułości zmierzonej na przeróbkach (dolna granica 31%).” GLOSSARY: „Dolna granica udziału (π_min): Udział tekstów AI przy założeniu, że detektor wykrywa wszystkie teksty AI” oraz „π_gold … Szacunek warunkowy, nie górna granica.” Preprint, wkład 1: „estymator Rogana–Gladena z dwoma założeniami o czułości”. Sekcja 6.3: „goniec.pl … π_min = 10,9% [7,5; 14,1]”. Klucze gon_pi_min i gon_pi_min_low są w numbers.json, ale plakat ich nie używa.",
+    "fix": "(a) W poster.typ, w kroku 4, zastąpić ostatnie zdanie tekstem: „Dolna granica zakłada, że detektor wykrywa każdy tekst AI. Przy TPR = #N.tpr% (zmierzonym na #N.n_gold przeróbkach polskich newsów przez GPT-4.1-mini) wychodzi szacunek warunkowy, nie górna granica.” (b) W karcie goniec.pl zmienić notkę na: „szacunek warunkowy przy czułości z przeróbek (przy niej co najmniej #N.gon_pi_gold_low%); bez założenia o czułości co najmniej #N.gon_pi_min_low%.”"
+   },
+   {
+    "severity": "major",
+    "location": "Pas 4, „Ograniczenia”, punkty 1 i 2",
+    "problem": "Dwa z trzech ograniczeń są słabsze niż w preprincie. Punkt 1 mówi tylko, że czułość znamy dla jednego modelu. Pomija wniosek preprintu, że w danych czułość jest inna: π_gold maleje z progiem, więc model z czułością z przeróbek nie przechodzi testu specyfikacji i π_gold jest tylko szacunkiem warunkowym. Tymczasem ≈ 50% dla goniec.pl, czyli właśnie π_gold, to druga liczba-hasło plakatu. Punkt 2 mówi, że skok „mogłaby dać też” zmiana szablonu. Preprint pisze, że dla serwisów ze skokowym wzrostem, a takie są oba serwisy stabilne, jest to główne alternatywne wyjaśnienie. Dodaje, że nie badano tego systematycznie i że nikt ręcznie nie ocenił oznaczonych tekstów. Plakat gubi też „lub działu” z wersji ustalonej w PLAN.",
+    "evidence": "Plakat: „Czułość znamy tylko dla przeróbek jednego modelu (GPT-4.1-mini).” oraz „Korelacja w czasie, nie dowód: skok mogłaby dać też zmiana szablonu strony.” Preprint, Ograniczenie 1: „Zależność π_gold od progu … pokazuje, że w danych rzeczywiście jest inna. Dlatego jako wynik podajemy π_min, a π_gold tylko jako szacunek warunkowy.” Ograniczenie 3: „Takiej zmiany nie badaliśmy systematycznie, a dla serwisów ze skokowym wzrostem jest ona głównym alternatywnym wyjaśnieniem.” Ograniczenie 4: „Nie dysponujemy ręczną oceną oznaczonych tekstów”. Sekcja 6.4: skoki w zmianynaziemi.pl i goniec.pl. PLAN: „zmiana szablonu lub działu też dałaby skok”.",
+    "fix": "W poster.typ (slot „ograniczenia”) zmienić punkt 1 na: „Czułość znamy tylko dla przeróbek jednego modelu (GPT-4.1-mini), a w danych jest inna, więc ≈ #N.gon_pi_gold% dla goniec.pl to szacunek warunkowy.” Punkt 2 zmienić na: „Korelacja w czasie, nie dowód: główną alternatywą dla skoku jest zmiana szablonu lub działu strony; tekstów nie sprawdzaliśmy ręcznie.” Miejsce: kolumna „W całej próbie” ma 130 mm na dwie liczby, więc w gridzie pasa dolnego (D.figures_mm.yearly.at(0) * 1mm + 130mm) zwęzić ją o ok. 25 mm na rzecz ograniczeń."
+   },
+   {
+    "severity": "major",
+    "location": "Pas 2, wykres główny, legenda „kandydat: masowy w części wariantów”",
+    "problem": "Legenda definiuje kandydata inaczej niż preprint. Według preprintu kandydaci to trzy serwisy masowe w analizie głównej, które w części wariantów wypadają. Opis „masowy w części wariantów” pasuje do 12 serwisów: 14 jest masowych w co najmniej jednym wariancie, a 2 z nich to serwisy stabilne. Pustą kropkę ma jednak tylko 3. Sprzeczność widać obok wykresu: karta „0 z 11” mówi, że 4 serwisy S1 są masowe w pojedynczych wariantach, a money.pl, dziennik.pl, o2.pl i interia.pl mają na wykresie zwykłe czarne kropki.",
+    "evidence": "Legenda: „kandydat: masowy w części wariantów”. Karta: „4 z nich tylko w pojedynczych wariantach.” Preprint, abstrakt: „trzy kolejne traktujemy jako kandydatów, bo wypadają w części wariantów analizy”. Sekcja 6.3: „Trzy kolejne serwisy też spełniają kryterium w analizie głównej”. Rys. 8: „dla 14 serwisów, które w co najmniej jednym wariancie były „masowe””. Sekcja 6.3: o2.pl, interia.pl, money.pl i dziennik.pl są masowe w pojedynczych wariantach.",
+    "fix": "W src/poster_figures.py (fig_hero, czwarty uchwyt legendy) zmienić label na „kandydat: masowy w analizie głównej”. Napis ma tę samą długość co obecny, więc układ legendy się nie zmienia. Zestawienie z „masowy we wszystkich wariantach” samo pokazuje, że kandydat nie jest masowy w każdym wariancie."
+   },
+   {
+    "severity": "minor",
+    "location": "Pas 2, karta „0 z 11 największych serwisów (S1)” (trzeci stat())",
+    "problem": "Wynik negatywny dla S1 brzmi pewniej niż w preprincie. „0 z 11” dużą czerwoną czcionką, razem z tezą „ale nie w największych”, sugeruje, że w największych serwisach zjawiska nie ma. Preprint mówi tylko, że go nie wykazano. W serwisach z nadwyżką poniżej progu, w tym w 4 z S1, dane wskazują na AI w części tekstów, ale nie odróżniają kilku procent od kilkudziesięciu. Przykład: money.pl ma π_gold 25,8% [11,2; 41,2].",
+    "evidence": "Karta: „jest masowych w analizie głównej; 4 z nich tylko w pojedynczych wariantach.” Preprint 6.3: „Dane wskazują w tych serwisach na AI w części tekstów, ale nie pozwalają oddzielić kilku procent od kilkudziesięciu. … Żaden z największych serwisów (S1) nie jest masowy w analizie głównej, ale ten wniosek zależy od wariantu.” Aneks: money.pl 25,8 [11,2; 41,2], dziennik.pl 23,2 [12,7; 37,3].",
+    "fix": "W poster.typ zmienić notkę trzeciego stat() na: „jest masowych w analizie głównej; 4 z nich są masowe w pojedynczych wariantach, a dane nie odróżniają w nich kilku procent od kilkudziesięciu.”"
+   },
+   {
+    "severity": "minor",
+    "location": "Pas 4, blok „W całej próbie” (4,0% i 1,8%); pas 2, notka nad wykresem głównym",
+    "problem": "Plakat nigdzie nie wyjaśnia liczby 37: metoda mówi o 45 serwisach, a teza i wykres o 37. Blok „W całej próbie” podpisuje wynik „cała próba”, choć dotyczy on 37 porównywalnych serwisów (z poprawką na skład), a nie 45 serwisów i 35 628 artykułów. Nawiasy [2,4; 6,1] i [0,3; 3,4] nie mają opisu, a to przedziały 95%. Z frazy preprintu „w całej, celowo dobranej próbie” wypadło „celowo dobranej”. Notka „11 największych serwisów (S1)” jest nieścisła: S1 to 12 największych serwisów, z których 11 da się porównać.",
+    "evidence": "Plakat: „35 628 artykułów z 45 serwisów”, „W całej próbie … 4,0% cała próba [2,4; 6,1]”, „pogrubione nazwy: 11 największych serwisów (S1)”. Preprint, abstrakt: „Z 37 serwisów, które da się porównać przed i po 2022 r.” oraz „W całej, celowo dobranej próbie”. Tab. 6: wiersz „wszystkie | 37”, podpis „Przedziały 95%”. Sekcja 5.2: „Wynik zbiorczy nie opisuje żadnej populacji serwisów”. Sekcja 3.1: „S1 to 12 największych”. Tab. 2: gazeta.pl (S1) wyłączony z porównania.",
+    "fix": "(a) W src/poster_figures.py (fig_hero) zmienić notkę na „37 serwisów porównywalnych przed i po 2022 r.; pogrubione: największe (S1)”. (b) W poster.typ (slot „cała próba”) zamienić „cała próba” na „#N.n_comparable porównywalnych” i przed nawiasami dopisać „95% CI”. Wymaga to klucza, np. ci_level = 95, w numbers() w src/poster_figures.py."
+   },
+   {
+    "severity": "minor",
+    "location": "Pas 2, ramka definicji „Tekst AI” (blok na końcu cards)",
+    "problem": "Definicja nie mówi, co jeszcze detektor liczy jako tekst AI. Preprint zastrzega, że Pangram EditLens mierzy stopień udziału AI łącznie z redakcją tekstu ludzkiego. Nadwyżka może więc obejmować teksty ludzkie mocno zredagowane przez AI; to ograniczenie „Konstrukt”, drugie na liście najważniejszych. Przy tytule „publikuje masowo teksty AI” czytelnik zrozumie „napisane przez AI”. Nie trzeba czwartego ograniczenia, wystarczy pół zdania w ustalonej definicji. Ze zdania etycznego wypadło też „ani oceną praktyk redakcji”, choć plakat wymienia serwisy z nazwy dużą czerwoną czcionką.",
+    "evidence": "Plakat: „„Tekst AI”: tekst, który detektor Pangram ocenia jako generowany przez AI. To ocena statystyczna, nie dowód autorstwa konkretnego tekstu.” Preprint, wstęp: „Nadwyżka, którą mierzymy, może więc obejmować również teksty ludzkie mocno zredagowane przez AI.” Ograniczenie 2: „Pangram EditLens mierzy stopień udziału AI, łącznie z redakcją tekstu ludzkiego”. Uwagi etyczne: „Nie jest dowodem autorstwa żadnego konkretnego tekstu ani oceną praktyk redakcji.”",
+    "fix": "W poster.typ (ramka w cards) zmienić tekst na: „tekst, który detektor Pangram ocenia jako generowany przez AI; może to być też tekst ludzki mocno zredagowany przez AI. To ocena statystyczna, nie dowód autorstwa ani ocena redakcji.”"
+   }
+  ]
+ }
+]
