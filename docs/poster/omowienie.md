@@ -1,6 +1,6 @@
 # Omówienie plakatu (8 minut)
 
-Scenariusz dla jednej osoby. Czasy są orientacyjne, razem 8 minut, około 1150 słów mówionych, czyli dość szybkie tempo. Jeśli na próbie wyjdzie za długo, skróć akapit „Niepewność” i przykład goniec.pl w części 2. Wskazówki w nawiasach kwadratowych mówią, co pokazać na plakacie; nie czyta się ich na głos. Liczby są z plakatu i preprintu.
+Scenariusz dla jednej osoby. Czasy są orientacyjne, razem 8 minut, około 1200 słów mówionych, czyli szybkie tempo. Jeśli na próbie wyjdzie za długo, skróć akapit „Niepewność” i przykład goniec.pl w części 2 (część 3 o wykresie i mapie odporności pokrywa ten przykład). Wskazówki w nawiasach kwadratowych mówią, co pokazać na plakacie; nie czyta się ich na głos. Liczby są z plakatu i preprintu.
 
 ---
 
@@ -46,8 +46,8 @@ W liczniku jest nadwyżka oznaczonych. W mianowniku jest to, o ile częściej de
 
 **Czułość i dwa szacunki.** Do wzoru potrzebujemy TPR. Zmierzyliśmy go sami: 100 polskich artykułów przerobiliśmy modelem GPT-4.1-mini i detektor oznaczył 26 przeróbek, czyli TPR to 26%. Nie wiemy jednak, czy prawdziwe teksty AI w serwisach są tak samo trudne do wykrycia. Dlatego liczymy dwa szacunki:
 
-- **dolna granica**, przy TPR równym 100%: detektor nie może złapać więcej niż wszystkich tekstów AI, więc prawdziwy udział nie jest mniejszy, o ile bez AI poziom bazowy by się nie zmienił, a artykuły są od siebie niezależne;
-- **szacunek warunkowy**, przy TPR równym 26%: prawdziwy tylko wtedy, gdy teksty w serwisie są równie trudne do wykrycia jak nasze przeróbki.
+- **dolna granica**, przy TPR równym 100%: detektor nie może złapać więcej niż wszystkich tekstów AI, więc prawdziwy udział nie jest mniejszy, o ile bez AI poziom bazowy by się nie zmienił, a artykuły są od siebie niezależne; to lewy panel wykresu;
+- **szacunek warunkowy**, przy TPR równym 26%: prawdziwy tylko wtedy, gdy teksty w serwisie są równie trudne do wykrycia jak nasze przeróbki; to prawy panel.
 
 **Przykład.** W zmianynaziemi.pl *b* to 3,1%, a *r* to 36,5%. Przy TPR 100% wychodzi 36,5 minus 3,1, czyli 33,4, podzielone przez 96,9, czyli 34,5%. W goniec.pl *b* to 5,3%, a *r* to 15,7%. Przy TPR 26% mamy 10,4 przez 20,7, czyli około 50%, ale przy TPR 100% tylko około 11%. Widać, jak bardzo wynik goniec.pl zależy od założenia o czułości.
 
@@ -57,23 +57,27 @@ W liczniku jest nadwyżka oznaczonych. W mianowniku jest to, o ile częściej de
 
 [wskaż wykres główny]
 
-Wykres pokazuje 37 serwisów, które mają po co najmniej 50 tekstów przed i po 2022 r. Szara kropka to *b*, czarna to *r*. Uwaga: oś to odsetek oznaczonych tekstów, a nie udział tekstów AI. Udział podają czerwone liczby.
+Wykres pokazuje 37 serwisów, które mają po co najmniej 50 tekstów przed i po 2022 r. Na osi jest od razu udział tekstów AI, czyli π. Lewy panel to dolna granica, prawy to szacunek warunkowy. Wąsy to przedział 90%, a ich lewy koniec to granica z jednostronną ufnością 95%. Reguła jest więc prosta do odczytania: serwis jest masowy, gdy lewy koniec wąsa leży za przerywaną linią 20%.
 
-[wskaż zmianynaziemi.pl i kartę obok]
+[wskaż zmianynaziemi.pl w lewym panelu i kartę obok]
 
-zmianynaziemi.pl ma, z jednostronną ufnością 95%, co najmniej 29,8%, niezależnie od czułości detektora. Warunki są dwa: bez AI jego poziom bazowy by się nie zmienił, a artykuły są od siebie niezależne. Serwis nie ma danych z 2025 r., więc liczba dotyczy lat 2023–2024.
+zmianynaziemi.pl ma, z jednostronną ufnością 95%, co najmniej 29,8%, niezależnie od czułości detektora: jego wąs w lewym panelu leży cały za linią. Warunki są dwa: bez AI jego poziom bazowy by się nie zmienił, a artykuły są od siebie niezależne. Serwis nie ma danych z 2025 r., więc liczba dotyczy lat 2023–2024. W prawym panelu szacunek przekracza 100%, bo oznaczonych jest więcej tekstów, niż wyłapuje detektor na naszych przeróbkach.
 
-[wskaż goniec.pl]
+[wskaż goniec.pl w prawym panelu i kartę obok]
 
-goniec.pl ma około 50%, ale to szacunek warunkowy. Przy dowolnej czułości dolna granica to tylko 7,5%. Oba serwisy zostają masowe we wszystkich 9 wariantach analizy: przy innym progu detektora, po poprawce na długość tekstu, przy innym marginesie dryfu i przy definicji „masowo” jako 30%.
+goniec.pl jest masowy tylko w prawym panelu: przy czułości z przeróbek dolna granica to 31%, a szacunek około 50%. W lewym panelu, przy dowolnej czułości, dolna granica to tylko 7,5%.
 
 [wskaż puste czerwone kółka]
 
 pap.pl, elblag.net i nczas.com to kandydaci: są masowe w analizie głównej, ale nie we wszystkich wariantach.
 
-[wskaż kartę „0 z 11”]
+[wskaż mapę odporności pod kartami]
 
-Żaden z 11 największych serwisów nie jest masowy w analizie głównej. Cztery z nich są masowe tylko w pojedynczych wariantach.
+Mapa sprawdza, czy wynik przetrwa zmianę założeń. Każda kolumna to jeden z 9 wariantów: inny próg detektora, osobny próg dla klas długości tekstu, inny margines dryfu albo definicja „masowo” jako 10 lub 30%. Obwiedziona kolumna to analiza główna, a czerwone pole znaczy „masowy w tym wariancie”. zmianynaziemi.pl i goniec.pl są czerwone w każdej kolumnie, kandydaci tylko w części.
+
+[wskaż cztery dolne wiersze mapy]
+
+Cztery dolne wiersze to największe serwisy: money.pl, o2.pl, dziennik.pl i interia.pl. Żaden z 11 największych nie jest masowy w analizie głównej, a te cztery są czerwone tylko w pojedynczych wariantach.
 
 [wskaż pas dolny]
 
@@ -110,7 +114,7 @@ To założenie, nie fakt, i mówimy o nim wprost. Granicą jest premiera ChatGPT
 Nie. Przy FPR 5% co dwudziesty tekst ludzki też jest oznaczony. Dlatego wnioskujemy tylko o nadwyżce w całym serwisie.
 
 **Dlaczego goniec.pl liczy się do „2 z 37”, skoro przy dowolnej czułości ma tylko 7,5%?**
-Reguła z preprintu uznaje serwis za masowy, gdy nadwyżka przekracza margines dryfu, a dolna granica któregokolwiek z dwóch szacunków wynosi co najmniej 20%. goniec.pl spełnia ją szacunkiem warunkowym: dolna granica to 31%. Preprint nazywa to „masowy prawdopodobnie”, a nie „mocne dowody”, i dlatego na plakacie jest dopisek „szacunek warunkowy”. Wynik jest stabilny we wszystkich 9 wariantach.
+Reguła z preprintu uznaje serwis za masowy, gdy nadwyżka przekracza margines dryfu, a dolna granica któregokolwiek z dwóch szacunków wynosi co najmniej 20%. goniec.pl spełnia ją szacunkiem warunkowym: dolna granica to 31%. Preprint nazywa to „masowy prawdopodobnie”, a nie „mocne dowody”. Dlatego na karcie stoi liczba z prawego panelu (≥ 31%), z dopiskiem, że przy dowolnej czułości to 7,5%. Na mapie odporności jest to pole z jedną kropką zamiast dwóch. Wynik jest stabilny we wszystkich 9 wariantach.
 
 **W goniec.pl w 2025 r. oznaczonych jest około 36% tekstów, więcej niż TPR 26%. Czy 50% nie jest zawyżone?**
 Możliwe, że tak. Gdy odsetek oznaczonych przekracza TPR, teksty AI w tym serwisie są łatwiejsze do wykrycia niż nasze przeróbki, a wtedy szacunek przy TPR 26% przeszacowuje udział. Ale sam rok 2025 daje w goniec.pl dolną granicę 27,0% bez żadnego założenia o czułości, czyli powyżej 20%. Za cały okres 2023–2025 kryterium spełnia tylko szacunek warunkowy, bo w latach 2023–2024 wzrostu nie było. Dlatego goniec.pl to „masowy prawdopodobnie”, a nie „mocne dowody”, a 50% podajemy jako szacunek warunkowy.
