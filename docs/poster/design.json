@@ -8,7 +8,8 @@
     "middle": 210,
     "bottom": 108
   },
-  "font": "Helvetica Neue",
+  "font": "TeX Gyre Heros",
+  "font_dir": "assets/fonts",
   "colors": {
     "ink": "#1a1a1a",
     "muted": "#555555",
@@ -41,7 +42,8 @@
     "any": 22
   },
   "figures_mm": {
-    "hero": [330, 339],
+    "forest": [330, 339],
+    "robust": [212, 126],
     "auc": [262, 98],
     "yearly": [168, 86]
   }

@@ -1,23 +1,27 @@
 {
-  "hero": {
+  "forest": {
     "size_mm": [
       330.0,
       339.0
     ],
     "min_font_pt": 22.0,
     "texts": [
-      " (szacunek warunkowy)",
-      "$b$: 2020–2022 (przed ChatGPT)",
-      "$r$: 2023–2025",
+      "-10",
+      "-20",
       "0",
       "10",
+      "100",
+      "120",
       "20",
       "30",
-      "37 serwisów z co najmniej 50 tekstami w obu okresach; pogrubione: największe (S1)",
       "40",
-      "Czarne nad linią: udział tekstów AI\nniepewny, dane nie oddzielają\nkilku procent od kilkudziesięciu.",
-      "Czerwone liczby: udział tekstów AI\npo poprawce (krok 4). Kolor kropek:\nreguła z ramki „Masowo” obok.",
+      "50",
+      "60",
+      "80",
+      "> 100%",
+      "brak nadwyżki ponad dryf",
       "demagog.org.pl",
+      "dolna granica\n(TPR = 100%)",
       "dziennik-polityczny.com",
       "dziennik.pl",
       "dzienniklodzki.pl",
@@ -32,23 +36,23 @@
       "goniec.pl",
       "gs24.pl",
       "interia.pl",
-      "kandydat: masowy w analizie głównej",
+      "kandydat: masowy w części wariantów",
       "lelum.pl",
       "masowy we wszystkich wariantach",
       "money.pl",
-      "nadwyżka > 2,9 pp: 17 serwisów",
-      "nadwyżka ≤ 2,9 pp: 20 serwisów,",
+      "nadwyżka poniżej progu",
       "naszemiasto.pl",
       "nczas.com",
       "niezalezna.pl",
       "nowiny24.pl",
       "o2.pl",
-      "odsetek tekstów oznaczonych przez detektor [%]",
       "oko.press",
       "onet.pl",
       "pap.pl",
       "polsatnews.pl",
       "pomorska.pl",
+      "przy czułości z przeróbek\n(TPR = 26%)",
+      "próg „masowo” (20%)",
       "pudelek.pl",
       "radiozet.pl",
       "rmf24.pl",
@@ -57,11 +61,44 @@
       "tvmalbork.pl",
       "tvn24.pl",
       "tvrepublika.pl",
+      "udział tekstów AI w latach 2023–2025 [%] w 37 serwisach; pogrubione: największe (S1)",
       "wp.pl",
-      "zmiana jak w latach bez AI",
+      "wąsy: 90% CI (lewy koniec: ufność 95%)",
+      "zmianynaziemi.pl"
+    ]
+  },
+  "robust": {
+    "size_mm": [
+      212.0,
+      126.0
+    ],
+    "min_font_pt": 22.0,
+    "texts": [
+      "1",
+      "10",
+      "20",
+      "5",
+      "90",
+      "99",
+      "FPR [%]",
+      "brak nadwyżki",
+      "dziennik.pl",
+      "dł.",
+      "elblag.net",
+      "goniec.pl",
+      "interia.pl",
+      "masowo",
+      "masowo: mocne dowody",
+      "masowo: prawdopodobnie",
+      "money.pl",
+      "nczas.com",
+      "o2.pl",
+      "pap.pl",
+      "poniżej progu",
       "zmianynaziemi.pl",
-      "≈ 50%",
-      "≥ 29,8%"
+      "δ",
+      "≥10",
+      "≥30"
     ]
   },
   "auc": {
@@ -113,5 +150,5 @@
       "wąsy: 95% CI"
     ]
   },
-  "_inputs": "0e750bf563c6829b"
+  "_inputs": "4f195e5382e24de8"
 }

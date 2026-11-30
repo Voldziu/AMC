@@ -9,7 +9,7 @@ Wynik trzech rund pytań (28.11.2026). Źródła treści: `docs/paper/overleaf/p
   Karty obok wykresu doprecyzowują: zmianynaziemi.pl ma co najmniej 29,8% (lata 2023–24, przy dowolnej czułości), goniec.pl ok. 50% tylko jako szacunek warunkowy (przy dowolnej czułości co najmniej 7,5%).
 - **Tytuł:** pytanie z preprintu.
 - **Pojęcia:** „tekst AI” zdefiniowany raz, w widocznym miejscu, jako *tekst, który detektor ocenia jako generowany przez AI*. Nigdzie nie piszemy „serwis X używa AI”.
-  Osie wykresów pokazują odsetek tekstów oznaczonych przez detektor; udział tekstów AI (po poprawce z kroku 4) podają karty, etykiety przy serwisach masowych i pas dolny.
+  Od 01.12.2026 wykres główny pokazuje wprost udział tekstów AI (po poprawce z kroku 4), więc liczby z kart są lewymi końcami wąsów w odpowiednim panelu; wykres roczny nadal pokazuje odsetek oznaczonych.
 - **Jednozdaniowe wyjaśnienia:** FPR, TPR, poprawka Rogana–Gladen (na podstawie `GLOSSARY.md`).
 - **Serwisy:** podawane z nazwy, z jednym zdaniem etycznym: „szacunek statystyczny, nie dowód autorstwa żadnego tekstu”.
 - **Ograniczenia (3):**
@@ -18,20 +18,22 @@ Wynik trzech rund pytań (28.11.2026). Źródła treści: `docs/paper/overleaf/p
   3. próba celowa, bez uogólnień na polskie media.
 - **Wynik dla całej próby:** blok liczbowy z dolną granicą 4,0% [2,4; 6,1] dla całej próby i 1,8% [0,3; 3,4] dla S1.
 - **Kandydaci:** pap.pl, elblag.net i nczas.com tylko jako wyróżnione (puste) kropki na wykresie głównym. neon24.pl pomijamy.
-- **Odporność:** jedno zdanie o stabilności wyniku w 9 wariantach analizy.
+- **Odporność:** mapa 9 wariantów (jak fig08 z preprintu) dla 9 serwisów: 5 masowych w analizie głównej i 4 z S1 masowe w którymś wariancie; zastępuje kartę „0 z 11”.
+- **Definicja „tekstu AI”:** we wstępie metody (od 01.12.2026; wcześniej w ramce przy wykresie).
 
 ## Forma
 
 - **A1 pionowo**, 594 × 841 mm, biała karta, bez spadu, margines bezpieczny 20 mm.
-- **Krój:** Helvetica Neue, w plakacie i na wykresach. Min. rozmiary: tytuł ≥ 90 pt, nagłówki ≥ 48 pt, tekst ≥ 28 pt, podpisy i osie ≥ 22 pt.
+- **Krój:** TeX Gyre Heros (darmowy odpowiednik Helvetiki, licencja GUST/LPPL, pliki w `assets/fonts`), w plakacie i na wykresach. Do 30.11.2026 była to Helvetica Neue, której nie ma poza macOS. Min. rozmiary: tytuł ≥ 90 pt, nagłówki ≥ 48 pt, tekst ≥ 28 pt, podpisy i osie ≥ 22 pt.
 - **Paleta:** szarości i jeden akcent, czerwień PWr `#AF1C05` (serwisy masowe, ich udział i kluczowe liczby). Polski zapis liczb (przecinek dziesiętny).
 - **Układ „billboard”, od góry:**
   1. Nagłówek (~8%): tytuł, 4 autorów, AMC, loga PWr i KSI.
   2. Teza i wykres główny (~40%).
   3. Dwie kolumny (~37%): lewa „Jak mierzymy bez etykiet” (schemat w 4 krokach), prawa „Wybór detektora zmienia wynik” (brzmienie „…zmienia odpowiedź” nie mieści się w kolumnie).
   4. Pas dolny (~15%): wynik dla całej próby celowej, ograniczenia, QR do repo, informacja o użyciu AI.
-- **Wykresy (3):**
-  - główny: dumbbell, odsetek tekstów oznaczonych przez detektor 2020–22 → 2023–25 dla 37 serwisów, posortowany według nadwyżki, z linią podziału na marginesie dryfu i udziałem tekstów AI przy dwóch serwisach masowych (bez linii 20%: próg dotyczy udziału, nie odsetka na osi),
+- **Wykresy (4):**
+  - główny (`forest.pdf`, od 01.12.2026 zamiast dumbbella z odsetkiem oznaczonych): forest plot jak fig06 z preprintu, udział tekstów AI 2023–25 dla 37 serwisów, lewy panel π_min (TPR 100%), prawy π_gold (TPR 26%), wąsy 90% CI, linia „masowo” 20%, kolory jak role na plakacie (2 stabilne, 3 kandydatów),
+  - odporność (`robust.pdf`, w kolumnie kart): mapa jak fig08 z preprintu, obwiedziona kolumna = analiza główna,
   - AUC Śmigiel vs gold dla 5 detektorów (też dumbbell),
   - odsetek oznaczonych tekstów rok po roku (stały skład 16 serwisów).
 
