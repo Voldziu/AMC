@@ -92,6 +92,7 @@
     ],
     "min_font_pt": 22.0,
     "texts": [
+      "%",
       "2020",
       "2021",
       "2022",
@@ -101,11 +102,9 @@
       "7,1%",
       "8,5%",
       "ChatGPT",
-      "FPR 5%",
-      "Stały skład 16 serwisów: wzrost od 2024 r.",
-      "oznaczone [%]",
-      "wąsy: 95% CI"
+      "Odsetek oznaczonych rośnie od 2024 r.\n(16 serwisów z danymi w każdym roku)",
+      "poziom bez AI"
     ]
   },
-  "_inputs": "658c2ea1a5454667"
+  "_inputs": "c8b8da3a181e8464"
 }

@@ -199,20 +199,18 @@
 // Cała próba, ograniczenia, materiały
 // ---------------------------------------------------------------------------
 #let pooled = slot("cała próba", band("bottom"), {
-  section[W całej próbie celowej]
+  section[W całej próbie]
   grid(
     columns: (1fr, D.figures_mm.yearly.at(0) * 1mm),
     column-gutter: 8mm,
     {
-      text(size: T("small"), fill: muted)[Dolna granica udziału tekstów AI, #box[2023–2025] (#N.ci_level%~CI):]
-      v(1mm)
-      text(size: T("heading"), weight: "bold", fill: accent)[#N.all_pi_min%]
+      text(size: T("heading"), weight: "bold", fill: accent)[≥~#N.all_pi_min%]
       linebreak()
-      text(size: T("small"))[cała próba #ci(N.all_pi_min_low, N.all_pi_min_high)]
-      v(1mm)
-      text(size: T("heading"), weight: "bold", fill: accent)[#N.s1_pi_min%]
+      text(size: T("small"))[tekstów z~lat #box[2023–2025] to teksty AI]
+      v(3mm)
+      text(size: T("heading"), weight: "bold", fill: accent)[≥~#N.s1_pi_min%]
       linebreak()
-      text(size: T("small"))[największe #ci(N.s1_pi_min_low, N.s1_pi_min_high)]
+      text(size: T("small"))[w~największych serwisach]
     },
     image("figures/yearly.pdf"),
   )

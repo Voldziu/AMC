@@ -414,11 +414,12 @@ def fig_auc(A: P.Analysis, report: dict) -> None:
 def fig_yearly(A: P.Analysis, report: dict) -> None:
     t = A.rate_by_year(A.flags_main, A.data["domain"].isin(A.balanced))
     fig, w, h = new_figure("yearly")
-    ax = place_axes(fig, w, h, 26, 6, 16, 16)
+    ax = place_axes(fig, w, h, 26, 6, 24, 16)
     fig.text(
         2 / w,
         1 - 1.5 / h,
-        f"Stały skład {len(A.balanced)} serwisów: wzrost od 2024 r.",
+        "Odsetek oznaczonych rośnie od 2024 r.\n"
+        f"({len(A.balanced)} serwisów z danymi w każdym roku)",
         ha="left",
         va="top",
         fontsize=FS["label"],
@@ -432,10 +433,10 @@ def fig_yearly(A: P.Analysis, report: dict) -> None:
     )
     ax.axhline(100 * P.MAIN_FPR, color=MUTED, lw=1.6, ls=(0, (1.5, 2.5)), zorder=0)
     ax.text(
-        2025.2,
+        2026.35,
         100 * P.MAIN_FPR - 0.35,
-        "FPR 5%",
-        ha="left",
+        "poziom bez AI",
+        ha="right",
         va="top",
         fontsize=FS["note"],
         color=MUTED,
@@ -458,22 +459,13 @@ def fig_yearly(A: P.Analysis, report: dict) -> None:
             fontsize=FS["note"],
             color=INK,
         )
-    ax.text(
-        2026.35,
-        0.4,
-        "wąsy: 95% CI",
-        ha="right",
-        va="bottom",
-        fontsize=FS["note"],
-        color=MUTED,
-    )
     ax.set_xlim(2019.5, 2026.4)
     ax.spines["bottom"].set_bounds(2019.5, 2025.5)
     ax.set_xticks(range(2020, 2026), [str(y) for y in range(2020, 2026)])
     ax.tick_params(axis="x", length=0)
     ax.set_ylim(0, 13)
     ax.yaxis.set_major_locator(MultipleLocator(4))
-    ax.set_ylabel("oznaczone [%]")
+    ax.set_ylabel("%")
     save(fig, "yearly", report)
 
 
