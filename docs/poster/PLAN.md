@@ -17,8 +17,8 @@ Wynik trzech rund pytań (28.11.2026). Źródła treści: `docs/paper/overleaf/p
   2. korelacja w czasie, nie dowód (zmiana szablonu lub działu też dałaby skok),
   3. próba celowa, bez uogólnień na polskie media.
 - **Wynik dla całej próby:** blok liczbowy z dolną granicą 4,0% [2,4; 6,1] dla całej próby i 1,8% [0,3; 3,4] dla S1.
-- **Kandydaci:** pap.pl, elblag.net i nczas.com tylko jako wyróżnione (puste) kropki na wykresie głównym. neon24.pl pomijamy.
-- **Odporność:** jedno zdanie o stabilności wyniku w 9 wariantach analizy.
+- **Kandydaci:** pap.pl, elblag.net i nczas.com rysujemy jak zwykłe serwisy (bez wyróżnienia). neon24.pl pomijamy.
+- **Warianty analizy:** plakat ich nie omawia (uproszczenie z 1.12.2026: mniej tekstu w wykresie głównym i kartach).
 
 ## Forma
 

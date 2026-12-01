@@ -91,54 +91,43 @@
   stroke: (left: 2.2mm + accent),
   stack(
     dir: ttb,
-    spacing: 3.5mm,
+    spacing: 5mm,
     text(size: T("stat"), weight: "bold", fill: accent, value),
     text(size: T("lead"), weight: "bold", name),
-    text(size: T("small"), fill: muted, note),
+    text(size: T("lead"), fill: muted, note),
   ),
 )
 
-// Kolumna kart ma wysokość wykresu głównego: karty 1–2 i zdanie o wariantach u góry, ramka definicji
-// kończy się na dole wykresu, karta „0 z 11” stoi pośrodku wolnego miejsca. Jako pole (slot), żeby
-// przepełnienie kolumny przerywało kompilację, a nie nachodziło po cichu na pas niżej.
+// Kolumna kart ma wysokość wykresu głównego: trzy karty rozłożone równo, ramka definicji na dole.
+// Jako pole (slot), żeby przepełnienie kolumny przerywało kompilację, a nie nachodziło po cichu
+// na pas niżej.
 #let cards = slot("karty", D.figures_mm.hero.at(1) * 1mm, stack(
   dir: ttb,
-  6mm,
+  2mm,
   stat(
     [≥ #N.zmn_pi_min_low%],
     [zmianynaziemi.pl],
-    [artykułów z~lat #box[2023–2024] (z~2025~r. brak danych) to teksty AI przy dowolnej czułości
-      detektora, o~ile bez~AI poziom bazowy (krok~2) by się nie zmienił.],
+    [artykułów z~lat #box[2023–2024] to teksty AI],
   ),
-  6mm,
+  1fr,
   stat(
     [≈ #N.gon_pi_gold%],
-    [goniec.pl #text(weight: "regular", fill: muted)[(szacunek warunkowy)]],
-    [artykułów z~lat #box[2023–2025] to teksty AI (co~najmniej~#N.gon_pi_gold_low%) przy czułości
-      z~przeróbek newsów przez #box[GPT-4.1-mini] z~zachowaniem cytatów\; przy~dowolnej~czułości
-      co~najmniej #N.gon_pi_min_low%.],
+    [goniec.pl],
+    [artykułów z~lat #box[2023–2025] to teksty AI (dolna granica #N.gon_pi_min_low%)],
   ),
-  4mm,
-  block(inset: (left: 8mm), text(size: T("small"), fill: muted)[
-    Oba serwisy są masowe we wszystkich #N.n_variants wariantach analizy (próg detektora, długość tekstu,
-    margines~dryfu, definicja „masowo”).
-  ]),
   1fr,
   stat(
     [#N.n_s1_mass~z~#N.n_s1],
-    [największych serwisów (S1)],
-    [jest masowych w~analizie głównej; #N.n_s1_mass_any_variant z~nich są masowe tylko w~pojedynczych
-      wariantach.],
+    [największych serwisów],
+    [publikuje masowo teksty AI],
   ),
   1fr,
-  block(width: 100%, fill: faint, inset: 6mm, {
+  block(width: 100%, fill: faint, inset: 9mm, {
     set text(size: T("body"))
-    [*„Tekst AI”*: tekst, który detektor Pangram ocenia jako generowany przez AI; może to być też tekst
-      ludzki mocno zredagowany przez AI. Wyniki to szacunek statystyczny, nie dowód autorstwa żadnego
-      tekstu. Nie~każdy tekst~AI przekracza próg (krok~1).]
+    set par(spacing: 1.1em)
+    [*„Tekst AI”* to tekst, który Pangram ocenia jako napisany przez AI. Wynik to szacunek statystyczny i~nie dowodzi autorstwa żadnego tekstu.]
     parbreak()
-    [*„Masowo”*: udział tekstów AI po poprawce (krok~4) co najmniej #N.mass_share% w~latach
-      #box[2023–2025], z~jednostronną ufnością #N.site_conf%.]
+    [*„Masowo”*: co najmniej #N.mass_share% tekstów AI w~latach #box[2023–2025] (ufność #N.site_conf%).]
   }),
 ))
 
@@ -176,23 +165,21 @@
 #let method = slot("metoda", band("middle"), {
   section[Jak mierzymy bez etykiet]
   block(below: 6mm)[
-    #N.n_articles artykułów z~#N.n_sites serwisów (Common Crawl, #box[2020–2025]), bez informacji, kto je
-    napisał. Wnioskujemy więc o~całym serwisie, nie o~pojedynczych tekstach.
+    Mamy #N.n_articles artykułów z~#N.n_sites serwisów (Common Crawl, #box[2020–2025]) i~nie wiemy, kto je
+    napisał. Dlatego wnioskujemy o~serwisach, a~nie o~pojedynczych tekstach.
   ]
   stack(
     dir: ttb,
-    spacing: 5mm,
-    step(1)[*Próg.* Przekracza go #N.fpr% tekstów sprzed ChatGPT (#box[2020–2022]), które uznajemy za
-      ludzkie. To FPR: odsetek tekstów ludzkich błędnie oznaczonych jako AI.],
-    step(2)[*Poziom bazowy #emph[b].* Odsetek oznaczonych tekstów serwisu w~latach #box[2020–2022], czyli
-      FPR w~tym serwisie.],
-    step(3)[*Nadwyżka #emph[r]~−~#emph[b]* (#emph[r]: odsetek oznaczonych w~latach #box[2023–2025]) to
-      sygnał, gdy przekracza margines~dryfu #N.delta~pp: #N.drift_pctl.~percentyl zmian między latami
-      bez AI.],
-    step(4)[*Udział tekstów AI* #emph[π]~=~(#emph[r]~−~#emph[b])/(TPR~−~#emph[b]). Czułość TPR to
-      odsetek tekstów AI, które przekraczają próg. Poprawka~#box[Rogana–Gladen] przelicza nadwyżkę
-      na~udział, korygując o~fałszywe alarmy i~czułość. Dolna~granica:~TPR~=~#N.tpr_bound%. Szacunek
-      warunkowy (nie~górna~granica): TPR~=~#N.tpr% na~#N.n_gold przeróbkach.],
+    spacing: 9mm,
+    step(1)[*Próg.* Przekracza go #N.fpr% tekstów sprzed ChatGPT (#box[2020–2022]), które uznajemy
+      za ludzkie. To FPR, czyli odsetek fałszywych alarmów.],
+    step(2)[*Poziom bazowy #emph[b]:* odsetek oznaczonych tekstów serwisu w~latach #box[2020–2022].],
+    step(3)[*Nadwyżka #emph[r]~−~#emph[b]* (#emph[r]: odsetek oznaczonych w~latach #box[2023–2025])
+      jest sygnałem powyżej marginesu dryfu #N.delta~pp (#N.drift_pctl.~percentyl zmian między latami
+      bez AI).],
+    step(4)[*Udział tekstów AI* #emph[π]~=~(#emph[r]~−~#emph[b])/(TPR~−~#emph[b]) to poprawka
+      #box[Rogana–Gladen]. Czułość TPR, czyli odsetek tekstów AI ponad progiem, przyjmujemy
+      jako #N.tpr_bound% (dolna granica) albo #N.tpr% (zmierzona na~#N.n_gold przeróbkach).],
   )
 })
 
@@ -217,8 +204,7 @@
     columns: (1fr, D.figures_mm.yearly.at(0) * 1mm),
     column-gutter: 8mm,
     {
-      text(size: T("small"), fill: muted)[Dolna granica udziału tekstów AI (krok~4), #box[2023–2025]
-        (#N.ci_level%~CI):]
+      text(size: T("small"), fill: muted)[Dolna granica udziału tekstów AI, #box[2023–2025] (#N.ci_level%~CI):]
       v(1mm)
       text(size: T("heading"), weight: "bold", fill: accent)[#N.all_pi_min%]
       linebreak()
@@ -226,7 +212,7 @@
       v(1mm)
       text(size: T("heading"), weight: "bold", fill: accent)[#N.s1_pi_min%]
       linebreak()
-      text(size: T("small"))[największe (S1) #ci(N.s1_pi_min_low, N.s1_pi_min_high)]
+      text(size: T("small"))[największe #ci(N.s1_pi_min_low, N.s1_pi_min_high)]
     },
     image("figures/yearly.pdf"),
   )
@@ -235,9 +221,9 @@
 #let limits = slot("ograniczenia", band("bottom"), {
   section[Ograniczenia]
   list(
-    [Czułość znamy tylko dla przeróbek jednego modelu, a~w~danych jest inna.],
-    [Korelacja w~czasie, nie dowód: ten sam wzrost dałaby też zmiana szablonu lub działu strony.],
-    [Próba celowa, bez uogólnień na~polskie~media.],
+    [Czułość znamy tylko dla jednego modelu, a~w~danych jest inna.],
+    [To tylko zbieżność w~czasie: taki sam wzrost dałaby zmiana szablonu lub działu strony.],
+    [Próba celowa: wyników nie uogólniamy na~polskie~media.],
   )
 })
 

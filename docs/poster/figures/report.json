@@ -6,17 +6,13 @@
     ],
     "min_font_pt": 22.0,
     "texts": [
-      " (szacunek warunkowy)",
       "$b$: 2020–2022 (przed ChatGPT)",
       "$r$: 2023–2025",
       "0",
       "10",
       "20",
       "30",
-      "37 serwisów z co najmniej 50 tekstami w obu okresach; pogrubione: największe (S1)",
       "40",
-      "Czarne nad linią: udział tekstów AI\nniepewny, dane nie oddzielają\nkilku procent od kilkudziesięciu.",
-      "Czerwone liczby: udział tekstów AI\npo poprawce (krok 4). Kolor kropek:\nreguła z ramki „Masowo” obok.",
       "demagog.org.pl",
       "dziennik-polityczny.com",
       "dziennik.pl",
@@ -32,12 +28,10 @@
       "goniec.pl",
       "gs24.pl",
       "interia.pl",
-      "kandydat: masowy w analizie głównej",
       "lelum.pl",
-      "masowy we wszystkich wariantach",
+      "masowy",
       "money.pl",
-      "nadwyżka > 2,9 pp: 17 serwisów",
-      "nadwyżka ≤ 2,9 pp: 20 serwisów,",
+      "nadwyżka > 2,9 pp",
       "naszemiasto.pl",
       "nczas.com",
       "niezalezna.pl",
@@ -47,6 +41,7 @@
       "oko.press",
       "onet.pl",
       "pap.pl",
+      "pogrubione: największe serwisy",
       "polsatnews.pl",
       "pomorska.pl",
       "pudelek.pl",
@@ -58,7 +53,6 @@
       "tvn24.pl",
       "tvrepublika.pl",
       "wp.pl",
-      "zmiana jak w latach bez AI",
       "zmianynaziemi.pl",
       "≈ 50%",
       "≥ 29,8%"
@@ -113,5 +107,5 @@
       "wąsy: 95% CI"
     ]
   },
-  "_inputs": "0e750bf563c6829b"
+  "_inputs": "658c2ea1a5454667"
 }
