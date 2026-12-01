@@ -239,7 +239,7 @@ def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
     n = len(d)
     n_above = int((d["nadwyżka"] > A.delta).sum())
     fig, w, h = new_figure("hero")
-    top, bottom, right = 44.0, 26.0, 4.0
+    top, bottom, right = 30.0, 26.0, 4.0
     ax = place_axes(fig, w, h, 100, right, top, bottom)
     y = np.arange(n)[::-1]
     xmax = 45
@@ -247,29 +247,24 @@ def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
         if i % 2:
             ax.axhspan(y[i] - 0.5, y[i] + 0.5, color=FAINT, lw=0, zorder=0)
     # grid line only at 10: one at 20 would read as the 20% mass threshold, which applies to the
-    # share, not to this rate; none at 30 and 40 (they would cut the labels of the dashed line);
-    # ticks stay
+    # share, not to this rate
     for x in (10,):
         ax.axvline(x, color=RULE, lw=0.9, zorder=0.5)
     for yi, (domain, row) in zip(y, d.iterrows(), strict=True):
         b, r = 100 * row["b"], 100 * row["r"]
-        kind = role.get(domain, ROLE_OTHER)
+        # candidates (mass only in the main analysis) are drawn like any other site
+        stable = role.get(domain, ROLE_OTHER) == ROLE_STABLE
+        colour = ACCENT if stable else INK
         ax.plot([b, r], [yi, yi], color=RULE, lw=4.0, solid_capstyle="round", zorder=2)
         ax.plot(b, yi, "o", ms=9, mfc=BEFORE, mec=BEFORE, zorder=3)
-        if kind == ROLE_STABLE:
-            style = dict(mfc=ACCENT, mec=ACCENT, mew=0)
-        elif kind == ROLE_CANDIDATE:
-            style = dict(mfc="white", mec=ACCENT, mew=2.8)
-        else:
-            style = dict(mfc=INK, mec=INK, mew=0)
-        ax.plot(r, yi, "o", ms=12.5, zorder=4, **style)
-        if kind == ROLE_STABLE:
+        ax.plot(r, yi, "o", ms=12.5, mfc=colour, mec=colour, mew=0, zorder=4)
+        if stable:
             # the share after the correction, as on the cards, not the rate r on the axis
             if row["grupa"] == P.CATEGORIES[0]:
                 share = f"≥ {pct(row['π_min low'])}%"
             else:
                 share = f"≈ {pct(row['π_gold'], 0)}%"
-            share_text = ax.text(
+            ax.text(
                 r + 1.1,
                 yi,
                 share,
@@ -280,79 +275,17 @@ def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
                 fontweight="bold",
                 zorder=5,
             )
-            if row["grupa"] != P.CATEGORIES[0]:
-                # π_gold holds only at the sensitivity measured on the rewrites (same words as the card)
-                ax.annotate(
-                    " (szacunek warunkowy)",
-                    xy=(1, 0.5),
-                    xycoords=share_text,
-                    va="center",
-                    ha="left",
-                    fontsize=FS["note"],
-                    color=MUTED,
-                    zorder=5,
-                )
     # drift margin: sites below the line changed no more than sites change without AI
     split = y[n_above - 1] - 0.5
     ax.axhline(split, color=MUTED, lw=1.6, ls=(0, (5, 3)), zorder=1)
-    delta = pl(100 * A.delta)
     ax.text(
         xmax - 0.4,
         split + 0.32,
-        f"nadwyżka > {delta} pp: {n_above} serwisów",
+        f"nadwyżka > {pl(100 * A.delta)} pp",
         ha="right",
         va="bottom",
         fontsize=FS["note"],
         color=MUTED,
-        zorder=5,
-    )
-    ax.text(
-        xmax - 0.4,
-        split - 0.32,
-        f"nadwyżka ≤ {delta} pp: {n - n_above} serwisów,",
-        ha="right",
-        va="top",
-        fontsize=FS["note"],
-        color=MUTED,
-        zorder=5,
-    )
-    ax.text(
-        xmax - 0.4,
-        split - 1.42,
-        "zmiana jak w latach bez AI",
-        ha="right",
-        va="top",
-        fontsize=FS["note"],
-        color=MUTED,
-        zorder=5,
-    )
-    # rows pap.pl to lelum.pl, right of their dots (all below 18%)
-    ax.text(
-        20.6,
-        y[2],
-        "Czerwone liczby: udział tekstów AI\n"
-        "po poprawce (krok 4). Kolor kropek:\n"
-        "reguła z ramki „Masowo” obok.",
-        ha="left",
-        va="top",
-        fontsize=FS["note"],
-        color=MUTED,
-        linespacing=1.25,
-        zorder=5,
-    )
-    # rows money.pl to dziennikwschodni.pl, right of their dots (all below 17%); the sentence is
-    # the preprint's on the 12 sites above the drift margin that are not mass
-    ax.text(
-        20.6,
-        y[8],
-        "Czarne nad linią: udział tekstów AI\n"
-        "niepewny, dane nie oddzielają\n"
-        "kilku procent od kilkudziesięciu.",
-        ha="left",
-        va="top",
-        fontsize=FS["note"],
-        color=MUTED,
-        linespacing=1.25,
         zorder=5,
     )
     ax.set_xlim(0, xmax)
@@ -372,63 +305,25 @@ def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
     ax.set_position(
         (left / w, bottom / h, 1 - (left + right) / w, 1 - (top + bottom) / h)
     )
+    dot = dict(marker="o", ls="none", mew=0)
     handles = [
-        Line2D(
-            [],
-            [],
-            marker="o",
-            ls="none",
-            ms=9,
-            mfc=BEFORE,
-            mec=BEFORE,
-            label="$b$: 2020–2022 (przed ChatGPT)",
-        ),
-        Line2D(
-            [],
-            [],
-            marker="o",
-            ls="none",
-            ms=12.5,
-            mfc=INK,
-            mec=INK,
-            label="$r$: 2023–2025",
-        ),
-        Line2D(
-            [],
-            [],
-            marker="o",
-            ls="none",
-            ms=12.5,
-            mfc=ACCENT,
-            mec=ACCENT,
-            label="masowy we wszystkich wariantach",
-        ),
-        Line2D(
-            [],
-            [],
-            marker="o",
-            ls="none",
-            ms=12.5,
-            mfc="white",
-            mec=ACCENT,
-            mew=2.8,
-            label="kandydat: masowy w analizie głównej",
-        ),
+        Line2D([], [], ms=9, mfc=BEFORE, label="$b$: 2020–2022 (przed ChatGPT)", **dot),
+        Line2D([], [], ms=12.5, mfc=INK, label="$r$: 2023–2025", **dot),
+        Line2D([], [], ms=12.5, mfc=ACCENT, label="masowy", **dot),
     ]
     fig.legend(
         handles=handles,
         loc="upper left",
         bbox_to_anchor=(2 / w, 1 - 1.5 / h),
-        ncols=2,
+        ncols=3,
         fontsize=FS["legend"],
         handlelength=1.0,
         columnspacing=2.0,
-        labelspacing=0.5,
     )
     fig.text(
         2 / w,
         1 - (top - 4) / h,
-        f"{n} serwisów z co najmniej {P.MIN_N} tekstami w obu okresach; pogrubione: największe (S1)",
+        "pogrubione: największe serwisy",
         ha="left",
         va="bottom",
         fontsize=FS["note"],
@@ -519,11 +414,12 @@ def fig_auc(A: P.Analysis, report: dict) -> None:
 def fig_yearly(A: P.Analysis, report: dict) -> None:
     t = A.rate_by_year(A.flags_main, A.data["domain"].isin(A.balanced))
     fig, w, h = new_figure("yearly")
-    ax = place_axes(fig, w, h, 26, 6, 16, 16)
+    ax = place_axes(fig, w, h, 26, 6, 24, 16)
     fig.text(
         2 / w,
         1 - 1.5 / h,
-        f"Stały skład {len(A.balanced)} serwisów: wzrost od 2024 r.",
+        "Odsetek oznaczonych rośnie od 2024 r.\n"
+        f"({len(A.balanced)} serwisów z danymi w każdym roku)",
         ha="left",
         va="top",
         fontsize=FS["label"],
@@ -537,10 +433,10 @@ def fig_yearly(A: P.Analysis, report: dict) -> None:
     )
     ax.axhline(100 * P.MAIN_FPR, color=MUTED, lw=1.6, ls=(0, (1.5, 2.5)), zorder=0)
     ax.text(
-        2025.2,
+        2026.35,
         100 * P.MAIN_FPR - 0.35,
-        "FPR 5%",
-        ha="left",
+        "poziom bez AI",
+        ha="right",
         va="top",
         fontsize=FS["note"],
         color=MUTED,
@@ -563,22 +459,13 @@ def fig_yearly(A: P.Analysis, report: dict) -> None:
             fontsize=FS["note"],
             color=INK,
         )
-    ax.text(
-        2026.35,
-        0.4,
-        "wąsy: 95% CI",
-        ha="right",
-        va="bottom",
-        fontsize=FS["note"],
-        color=MUTED,
-    )
     ax.set_xlim(2019.5, 2026.4)
     ax.spines["bottom"].set_bounds(2019.5, 2025.5)
     ax.set_xticks(range(2020, 2026), [str(y) for y in range(2020, 2026)])
     ax.tick_params(axis="x", length=0)
     ax.set_ylim(0, 13)
     ax.yaxis.set_major_locator(MultipleLocator(4))
-    ax.set_ylabel("oznaczone [%]")
+    ax.set_ylabel("%")
     save(fig, "yearly", report)
 
 
