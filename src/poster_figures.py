@@ -384,9 +384,7 @@ def fig_forest(A: P.Analysis, role: dict[str, str], report: dict) -> None:
             ls=(0, (5, 3)),
             label=f"próg „masowo” ({pl(100 * P.MASS_SHARE, 0)}%)",
         ),
-        Line2D(
-            [], [], color=MUTED, lw=2.4, label="wąsy: 90% CI (lewy koniec: ufność 95%)"
-        ),
+        Line2D([], [], color=MUTED, lw=2.4, label="wąsy: 90% CI"),
     ]
     fig.legend(
         handles=handles,

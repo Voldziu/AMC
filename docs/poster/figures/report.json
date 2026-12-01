@@ -63,7 +63,7 @@
       "tvrepublika.pl",
       "udział tekstów AI w latach 2023–2025 [%] w 37 serwisach; pogrubione: największe (S1)",
       "wp.pl",
-      "wąsy: 90% CI (lewy koniec: ufność 95%)",
+      "wąsy: 90% CI",
       "zmianynaziemi.pl"
     ]
   },
@@ -150,5 +150,5 @@
       "wąsy: 95% CI"
     ]
   },
-  "_inputs": "4f195e5382e24de8"
+  "_inputs": "b8041458471013e7"
 }

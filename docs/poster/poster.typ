@@ -133,7 +133,7 @@
     [≥ #N.zmn_pi_min_low%],
     [zmianynaziemi.pl],
     [teksty AI w~latach #box[2023–2024] (2025: brak danych), przy dowolnej czułości detektora
-      (lewy panel).],
+      (lewy panel, szacunek punktowy #N.zmn_pi_min%).],
   ),
   5mm,
   card(
@@ -145,6 +145,8 @@
   1fr,
   block(width: 100%, {
     set par(spacing: 0.4em)
+    text(size: T("lead"), weight: "bold")[Czy wynik zależy od naszych decyzji?]
+    parbreak()
     text(size: T("lead"), weight: "bold")[#text(fill: accent)[#N.n_s1_mass~z~#N.n_s1] największych
       serwisów (S1)]
     parbreak()
@@ -249,9 +251,11 @@
 
 #let limits = slot("ograniczenia", band("bottom"), {
   section[Ograniczenia]
+  set text(size: T("small"))
   list(
     [Czułość znamy tylko dla przeróbek jednego modelu, a~w~danych jest inna.],
-    [Korelacja w~czasie, nie dowód: ten sam wzrost dałaby też zmiana szablonu lub działu strony.],
+    [Korelacja, nie przyczynowość: wzrost zbiega się z~pojawieniem się ChatGPT. Nie mamy ręcznej
+      oceny tekstów ani deklaracji redakcji.],
     [Próba celowa, bez uogólnień na~polskie~media.],
   )
 })
