@@ -194,30 +194,32 @@
 #let method = slot("metoda", band("middle"), {
   section[Jak mierzymy bez etykiet]
   block(below: 5mm)[
-    #N.n_articles artykułów z~#N.n_sites serwisów (Common Crawl, #box[2020–2025]) bez etykiet autorstwa.
-    *„Tekst AI”*: tekst, który Pangram ocenia jako generowany przez AI (także mocno zredagowany
-    ludzki). Wynik to szacunek dla serwisu, nie dowód autorstwa tekstu.
+    Mamy #N.n_articles artykułów z~#N.n_sites serwisów (Common Crawl, #box[2020–2025]) i~nie wiemy,
+    kto je napisał. Dlatego wnioskujemy o~serwisach, a~nie o~pojedynczych tekstach.
+    *„Tekst AI”* to tekst, który detektor (Pangram) ocenia jako generowany przez AI, także mocno
+    zredagowany tekst ludzki.
   ]
   stack(
     dir: ttb,
     spacing: 4mm,
-    step(1)[*Próg detektora* przekracza #N.fpr% tekstów sprzed ChatGPT (#box[2020–2022]), uznanych
-      za ludzkie: odsetek fałszywych alarmów (FPR).],
+    step(1)[*Próg detektora*. Przekracza go #N.fpr% tekstów sprzed ChatGPT (#box[2020–2022]), które
+      uznajemy za ludzkie. To FPR, czyli odsetek fałszywych alarmów.],
     step(2)[*Poziom bazowy #emph[b]*: odsetek oznaczonych tekstów serwisu w~latach #box[2020–2022].],
-    step(3)[*Nadwyżka #emph[r]~−~#emph[b]*: wzrost w~latach #box[2023–2025], sygnał powyżej
-      #N.delta~pp (#N.drift_pctl.~percentyl zmian w~latach bez AI).],
-    step(4)[*Udział tekstów AI* #emph[π]~=~(#emph[r]~−~#emph[b])/(TPR~−~#emph[b]) (poprawka
-      #box[Rogana–Gladen], TPR: czułość). Lewy panel: TPR~=~#N.tpr_bound%. Prawy: TPR~=~#N.tpr%
-      z~#N.n_gold przeróbek newsów przez #box[GPT-4.1-mini].],
+    step(3)[*Nadwyżka #emph[r]~−~#emph[b]* (#emph[r]: odsetek oznaczonych w~latach #box[2023–2025])
+      jest sygnałem powyżej marginesu dryfu #N.delta~pp (#N.drift_pctl.~percentyl zmian między
+      latami bez AI).],
+    step(4)[*Udział tekstów AI* #emph[π]~=~(#emph[r]~−~#emph[b])/(TPR~−~#emph[b]) to poprawka
+      #box[Rogana–Gladen]. Czułość TPR, czyli odsetek tekstów AI ponad progiem, przyjmujemy jako
+      #N.tpr_bound% (dolna granica) albo #N.tpr% (zmierzona na #N.n_gold przeróbkach).],
   )
 })
 
 #let detectors = slot("detektory", band("middle"), {
   section[Wybór detektora zmienia wynik]
   block(below: 6mm)[
-    Binoculars i~Fast-DetectGPT (polski model Bielik) są na~zbiorze PolEval Śmigiel równie dobre jak
-    Pangram (AUC~#box[#N.auc_bielik_smigiel_min–#N.auc_bielik_smigiel_max] wobec~#N.auc_pangram_smigiel),
-    ale na naszych przeróbkach newsów nie działają
+    Binoculars i~Fast-DetectGPT na polskim modelu Bielik są na~zbiorze PolEval Śmigiel równie dobre
+    jak Pangram (AUC~#box[#N.auc_bielik_smigiel_min–#N.auc_bielik_smigiel_max] wobec~#N.auc_pangram_smigiel),
+    ale nie odróżniają przeróbek GPT od oryginałów
     (AUC~#box[#N.auc_bielik_gold_min–#N.auc_bielik_gold_max]\; Pangram~#N.auc_pangram_gold).
   ]
   image("figures/auc.pdf")
