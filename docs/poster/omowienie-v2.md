@@ -6,38 +6,64 @@ Krótkie omówienie na około 3–4 minuty, a pod nim odpowiedzi na pytania, kt�
 
 ## 1. Pytanie i odpowiedź (ok. 30 s)
 
-[wskaż tytuł i tezę]
+[wskaż tytuł]
 
-Pytamy, ile polskich serwisów newsowych publikuje masowo teksty AI. „Masowo” ustaliliśmy przed obejrzeniem wyników: co najmniej 20% tekstów serwisu z lat 2023–2025.
+Nasze pytanie brzmi: ile polskich serwisów newsowych publikuje masowo teksty AI? Od premiery ChatGPT pod koniec 2022 r. napisanie artykułu po polsku kosztuje prawie nic, więc serwisy żyjące z ruchu z wyszukiwarek mają powód, żeby z tego korzystać. Chcieliśmy to zmierzyć osobno dla każdego serwisu.
 
-Odpowiedź: widać to w 2 z 37 serwisów, które da się porównać przed i po 2022 r., ale w żadnym z największych.
+„Masowo” zdefiniowaliśmy przed obejrzeniem wyników: co najmniej 20% artykułów z lat 2023–2025.
+
+[wskaż tezę]
+
+Odpowiedź jest na górze: masowe publikowanie tekstów AI widać w 2 z 37 serwisów, ale nie w największych.
 
 ## 2. Jak mierzymy bez etykiet (ok. 1 min)
 
 [wskaż sekcję „Jak mierzymy bez etykiet”]
 
-Mamy 35 628 artykułów z 45 serwisów z Common Crawl i przy żadnym nie wiemy, kto go napisał. Dlatego nie oceniamy pojedynczych tekstów, tylko całe serwisy. „Tekst AI” to u nas tekst, który detektor Pangram ocenia jako generowany przez AI, także mocno zredagowany tekst ludzki.
+**Dane.** Mamy 35 628 artykułów z 45 serwisów pobranych z Common Crawl z lat 2020-2025. Problem polega na tym, że przy żadnym artykule nie wiemy, kto go napisał. Nie mamy etykiet.
+
+**Detektor i jego błędy.** Każdy tekst ocenia detektor Pangram i daje mu wynik. Detektor myli się w dwie strony. Po pierwsze, oznacza część tekstów ludzkich: to fałszywe alarmy, FPR. Po drugie, nie łapie części tekstów AI: odsetek tekstów AI, które łapie, to czułość, TPR. Dlatego pojedynczy oznaczony artykuł niczego nie dowodzi. Przy naszym progu co dwudziesty tekst ludzki też jest oznaczony. Wnioskujemy więc tylko o całym serwisie.
 
 [przejdź po krokach 1–4]
 
-1. Próg detektora ustawiamy na tekstach sprzed ChatGPT, które uznajemy za ludzkie: przekracza go 5% z nich. To nasz odsetek fałszywych alarmów.
-2. Dla każdego serwisu liczymy, ile jego tekstów z lat 2020–2022 przekracza próg. To poziom bazowy *b*, czyli fałszywe alarmy w tym konkretnym serwisie.
+1. Przyjmujemy, że teksty sprzed ChatGPT, z lat 2020–2022, napisali ludzie. Próg detektora ustawiamy tak, żeby przekraczało go 5% tych tekstów. To jest FPR równe 5%.
+2. Dla każdego serwisu liczymy, ile jego tekstów z lat 2020–2022 przekracza próg. To poziom bazowy *b*, czyli fałszywe alarmy w tym konkretnym serwisie. Każdy serwis ma swój styl, więc porównujemy go tylko z nim samym.
 3. Potem patrzymy, o ile ten odsetek wzrósł w latach 2023–2025. Wzrost liczy się dopiero powyżej 2,9 punktu procentowego, bo tyle wynoszą zwykłe wahania między latami, kiedy AI jeszcze nie było.
 4. Wzrost przeliczamy na udział tekstów AI poprawką Rogana–Gladen. Do tego potrzebna jest czułość detektora, czyli jaki odsetek tekstów AI łapie. Tego nie wiemy na pewno, więc liczymy dwa warianty: 100%, co daje dolną granicę, bo detektor nie złapie więcej niż wszystkie teksty AI, oraz 26%, zmierzone na 100 polskich newsach przerobionych przez GPT.
+
+(Trochę bardziej szczegółowo:)
+
+Rozumowanie jest takie. Każdy artykuł jest albo tekstem AI, z prawdopodobieństwem π, albo ludzkim, z prawdopodobieństwem 1 minus π. Tekst AI detektor oznacza z prawdopodobieństwem TPR, tekst ludzki z prawdopodobieństwem *b*. Odsetek oznaczonych to więc średnia ważona: *r* równa się π razy TPR plus (1 minus π) razy *b*. Przekształcamy to równanie i dostajemy wzór z plakatu: π równa się (*r* minus *b*) przez (TPR minus *b*).
+
+W liczniku jest nadwyżka oznaczonych. W mianowniku jest to, o ile częściej detektor oznacza tekst AI niż ludzki, czyli ile nadwyżki daje jeden tekst AI. Ten wzór to estymator Rogana–Gladen z epidemiologii. Tam służy do szacowania, ilu ludzi jest chorych, kiedy test raz daje fałszywy alarm, a raz przeoczy chorobę.
+
+**Czułość i dwa szacunki.** Do wzoru potrzebujemy TPR. Zmierzyliśmy go sami: 100 polskich artykułów przerobiliśmy modelem GPT-4.1-mini i detektor oznaczył 26 przeróbek, czyli TPR to 26%. Nie wiemy jednak, czy prawdziwe teksty AI w serwisach są tak samo trudne do wykrycia. Dlatego liczymy dwa szacunki:
+
+- **dolna granica**, przy TPR równym 100%: detektor nie może złapać więcej niż wszystkich tekstów AI, więc prawdziwy udział nie jest mniejszy, o ile bez AI poziom bazowy by się nie zmienił, a artykuły są od siebie niezależne; to lewy panel wykresu;
+- **szacunek warunkowy**, przy TPR równym 26%: prawdziwy tylko wtedy, gdy teksty w serwisie są równie trudne do wykrycia jak nasze przeróbki; to prawy panel.
+
+**Przykład.** W zmianynaziemi.pl *b* to 3,1%, a *r* to 36,5%. Przy TPR 100% wychodzi 36,5 minus 3,1, czyli 33,4, podzielone przez 96,9, czyli 34,5%. W goniec.pl *b* to 5,3%, a *r* to 15,7%. Przy TPR 26% mamy 10,4 przez 20,7, czyli około 50%, ale przy TPR 100% tylko około 11%. Widać, jak bardzo wynik goniec.pl zależy od założenia o czułości.
+
+**Niepewność.** *r*, *b* i TPR pochodzą z ograniczonej liczby tekstów, więc każdą z nich losujemy 5000 razy i za każdym razem liczymy π. Serwis jest masowy, jeśli jego nadwyżka przekracza margines dryfu, a 5. percentyl symulacji dla jednego z dwóch szacunków, czyli granica z jednostronną ufnością 95%, wynosi co najmniej 20%. Za odpowiedź uznajemy tylko serwisy masowe we wszystkich 9 wariantach analizy.
+
 
 ## 3. Wyniki (ok. 1,5 min)
 
 [wskaż wykres główny]
 
-Każdy wiersz to serwis. Lewy panel to dolna granica, przy czułości 100%, prawy to szacunek przy czułości z przeróbek. Wąsy to przedział niepewności. Serwis jest masowy, gdy lewy koniec wąsa leży za przerywaną linią 20%, a jego wzrost przekracza zwykłe wahania.
+Każdy wiersz to serwis. Lewy panel to dolna granica, przy czułości 100%, prawy to szacunek przy czułości z przeróbek. Wąsy to przedział 90%, a ich lewy koniec to granica z jednostronną ufnością 95%. Serwis jest masowy, gdy lewy koniec wąsa leży za przerywaną linią 20%, a jego wzrost przekracza zwykłe wahania.
 
 [wskaż kartę zmianynaziemi.pl]
 
-zmianynaziemi.pl jest masowy nawet w lewym panelu, czyli bez żadnego założenia o czułości: co najmniej 29,8% tekstów, szacunek punktowy 34,5%. Ten serwis nie ma danych z 2025 r., więc chodzi o lata 2023–2024.
+zmianynaziemi.pl jest masowy nawet w lewym panelu, czyli bez żadnego założenia o czułości: co najmniej 29,8% tekstów, szacunek punktowy 34,5%. Ten serwis nie ma danych z 2025 r., więc chodzi o lata 2023–2024. W prawym panelu szacunek przekracza 100%, bo oznaczonych jest więcej tekstów, niż wyłapuje detektor na naszych przeróbkach.
 
 [wskaż kartę goniec.pl]
 
 goniec.pl jest masowy tylko w prawym panelu: przy czułości z przeróbek co najmniej 31%, szacunek około 50%. Bez założenia o czułości dolna granica to tylko 7,5%. Dlatego to wynik słabszy niż zmianynaziemi.pl.
+
+[wskaż puste czerwone kółka]
+
+pap.pl, elblag.net i nczas.com to kandydaci: są masowe w analizie głównej, ale nie we wszystkich wariantach.
 
 [wskaż tabelkę „Czy wynik zależy od naszych decyzji?”]
 
@@ -51,7 +77,7 @@ W całej próbie dolna granica udziału tekstów AI to 4%, a w największych ser
 
 [wskaż sekcję „Wybór detektora zmienia wynik”]
 
-Wniosek metodologiczny: detektor trzeba sprawdzić na tekstach z badanej dziedziny. Detektory na polskim modelu Bielik wypadają na ogólnym polskim teście tak samo dobrze jak Pangram, ale nie odróżniają przeróbek GPT od oryginałów: zgadują jak rzut monetą. Gdybyśmy je wybrali, wyszłoby, że wzrostu prawie nie ma.
+Wniosek metodologiczny jest taki: detektor trzeba sprawdzić na tekstach z badanej dziedziny. Binoculars i Fast-DetectGPT na polskim modelu Bielik są na polskim zbiorze testowym Śmigiel równie dobre jak Pangram, z AUC 0,79–0,84 wobec 0,80. Na naszych przeróbkach newsów mają jednak AUC 0,49–0,56, czyli zgadują jak rzut monetą. Gdybyśmy wybrali detektor tylko na podstawie Śmigiela, napisalibyśmy, że wzrostu prawie nie ma.
 
 [wskaż ograniczenia]
 
