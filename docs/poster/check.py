@@ -28,6 +28,7 @@ import argparse
 import contextlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 import zlib
@@ -47,7 +48,8 @@ DESIGN = json.loads((POSTER / "design.json").read_text(encoding="utf-8"))
 NUMBERS = json.loads((POSTER / "numbers.json").read_text(encoding="utf-8"))
 FIG_REPORT = POSTER / "figures" / "report.json"
 PT_PER_MM = 72 / 25.4
-ALLOWED_FONTS = ("HelveticaNeue", "NewCMMath")
+ALLOWED_FONTS = ("TeXGyreHeros", "NewCMMath")
+FONTS = POSTER / DESIGN["font_dir"]
 
 results: list[dict] = []
 
@@ -64,11 +66,16 @@ def record(name: str, ok: bool, detail: str = "", data: object = None) -> None:
 
 
 def run(cmd: list[str]) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    return subprocess.run(
+        cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8"
+    )
 
 
-def typst(*args: str) -> subprocess.CompletedProcess:
-    return run(["typst", *args])
+def typst(command: str, *args: str) -> subprocess.CompletedProcess:
+    """Run typst with the poster fonts from the repository and no system fonts."""
+    return run(
+        ["typst", command, "--font-path", str(FONTS), "--ignore-system-fonts", *args]
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -84,10 +91,17 @@ def pdf_chunks(data: bytes) -> list[bytes]:
 
 
 def pdf_text(path: Path) -> str:
-    proc = run(["swift", str(POSTER / "tools" / "pdftext.swift"), str(path)])
+    """Text of the PDF: PDFKit (tools/pdftext.swift) on macOS, otherwise poppler's pdftotext."""
+    if shutil.which("swift"):
+        cmd = ["swift", str(POSTER / "tools" / "pdftext.swift"), str(path)]
+    elif shutil.which("pdftotext"):
+        cmd = ["pdftotext", "-enc", "UTF-8", str(path), "-"]
+    else:
+        raise RuntimeError("neither swift nor pdftotext is available")
+    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True)
     if proc.returncode != 0:
-        raise RuntimeError(proc.stderr.strip())
-    return proc.stdout
+        raise RuntimeError(proc.stderr.decode("utf-8", "replace").strip())
+    return proc.stdout.decode("utf-8")
 
 
 # ---------------------------------------------------------------------------
@@ -99,6 +113,16 @@ GROUPED = re.compile(r"(?<=\d)[    ](?=\d{3}(?!\d))")
 
 def number_tokens(text: str) -> set[str]:
     return set(NUM.findall(GROUPED.sub("", text)))
+
+
+def ambiguous_groups(text: str) -> dict[str, set[str]]:
+    """Numbers joined across a space that may be a thousands separator or a gap between two
+    numbers (axis ticks such as "80 100"), mapped to the separate numbers."""
+    spaced = re.compile(NUM.pattern + r"(?:" + GROUPED.pattern + r"\d{3})+")
+    return {
+        GROUPED.sub("", m.group(0)): set(NUM.findall(m.group(0)))
+        for m in spaced.finditer(text)
+    }
 
 
 def preprint_text() -> str:
@@ -291,7 +315,7 @@ def figure_inputs_hash() -> str:
     """Same fingerprint as src/poster_figures.py:inputs_hash()."""
     import hashlib
 
-    keys = ("font", "colors", "figure_pt", "min_pt", "figures_mm")
+    keys = ("font", "font_dir", "colors", "figure_pt", "min_pt", "figures_mm")
     design = json.dumps({k: DESIGN[k] for k in keys}, sort_keys=True)
     code = (ROOT / "src/poster_figures.py").read_bytes() + (
         ROOT / "src/paper_figures.py"
@@ -345,7 +369,12 @@ def check_numbers(fig_report: dict) -> None:
             figure_tokens |= number_tokens(t)
     quoted = {NUMBERS[k] for k in quotes if k in NUMBERS}
     printed = number_tokens(text)
-    unknown = sorted(printed - have - figure_tokens - quoted)
+    known = have | figure_tokens | quoted
+    groups = ambiguous_groups(text)
+    # a joined number is fine when its separate parts are all known (e.g. ticks "80 100")
+    unknown = sorted(
+        t for t in printed - known if not (t in groups and groups[t] <= known)
+    )
     if unknown:
         problems.append(f"printed on the poster but not in the preprint: {unknown}")
     broken = re.findall(r"\[\s*\d[\d,]*\s+\d[\d,]*\s*\]", GROUPED.sub("", text))

@@ -7,7 +7,8 @@ Run from the repository root:
 The computation is the one in src/paper_figures.py (same seeds, same order of random draws), so
 every number equals the one in the preprint. Writes:
 
-    docs/poster/figures/hero.pdf     rate of flagged texts per site, 2020–2022 vs 2023–2025 (37 sites)
+    docs/poster/figures/forest.pdf   share of AI texts per site: lower bound and estimate (37 sites)
+    docs/poster/figures/robust.pdf   group of the sites the poster names in nine robustness variants
     docs/poster/figures/auc.pdf      AUC on Śmigiel vs on the gold set, five detectors
     docs/poster/figures/yearly.pdf   rate of flagged texts by year, constant panel of 16 sites
     docs/poster/figures/report.json  size, smallest font and all text of each figure (for check.py)
@@ -31,7 +32,11 @@ import matplotlib as mpl
 mpl.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+from matplotlib import font_manager  # noqa: E402
+from matplotlib.legend_handler import HandlerLine2D, HandlerTuple  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.patches import Patch, Rectangle  # noqa: E402
 from matplotlib.text import Text  # noqa: E402
 from matplotlib.ticker import FuncFormatter, MultipleLocator  # noqa: E402
 
@@ -57,7 +62,7 @@ POOLED_CI = (2.5, 97.5)
 
 def inputs_hash() -> str:
     """Fingerprint of everything that shapes the figures; check.py compares it with report.json."""
-    keys = ("font", "colors", "figure_pt", "min_pt", "figures_mm")
+    keys = ("font", "font_dir", "colors", "figure_pt", "min_pt", "figures_mm")
     design = json.dumps({k: DESIGN[k] for k in keys}, sort_keys=True)
     code = (
         Path(__file__).read_bytes() + (ROOT / "src" / "paper_figures.py").read_bytes()
@@ -79,6 +84,10 @@ def pct(share: float, decimals: int = 1) -> str:
 
 
 def set_style() -> None:
+    # the poster font ships with the repository (docs/poster/assets/fonts), so the figures do not
+    # depend on fonts installed on the machine
+    for path in sorted((POSTER / DESIGN["font_dir"]).glob("*.otf")):
+        font_manager.fontManager.addfont(str(path))
     mpl.rcParams.update(
         {
             "font.family": DESIGN["font"],
@@ -180,10 +189,14 @@ def save(fig: plt.Figure, name: str, report: dict) -> None:
 # ---------------------------------------------------------------------------
 # Results needed beyond paper_figures.Analysis
 # ---------------------------------------------------------------------------
-def roles(A: P.Analysis) -> tuple[dict[str, str], int, int]:
+def roles(A: P.Analysis, grid: pd.DataFrame) -> tuple[dict[str, str], int, int]:
     """Stable mass sites (mass in every robustness variant), candidates (mass in the main analysis
-    but not in every variant), the number of variants and the number of S1 sites mass in any variant."""
-    grid = A.robustness()
+    but not in every variant), the number of variants and the number of S1 sites mass in any variant.
+
+    Args:
+        A: The preprint analysis.
+        grid: Group of each site in each robustness variant (Analysis.robustness()).
+    """
     mass = grid.isin(P.CATEGORIES[:2])
     main_mass = A.domains.index[A.domains["grupa"].isin(P.CATEGORIES[:2])]
     out = {d: ROLE_STABLE if mass.loc[d].all() else ROLE_CANDIDATE for d in main_mass}
@@ -232,104 +245,340 @@ def overall(
 # ---------------------------------------------------------------------------
 # Figures
 # ---------------------------------------------------------------------------
-def fig_hero(A: P.Analysis, role: dict[str, str], report: dict) -> None:
-    """Dumbbell: rate of flagged texts in each comparable site before and after ChatGPT; the
-    labels at the stable mass sites give the share of AI texts after the correction."""
-    d = A.domains.sort_values("nadwyżka", ascending=False)
+def role_style(kind: str, group: str) -> dict:
+    """Marker of a site in the forest plot.
+
+    Red for mass sites (filled: mass in every variant, hollow: candidate), black when the excess is
+    above the drift margin but the share is below the threshold, hollow grey otherwise.
+
+    Args:
+        kind: Poster role of the site (ROLE_STABLE, ROLE_CANDIDATE or ROLE_OTHER).
+        group: Group of the site in the main analysis (one of P.CATEGORIES).
+
+    Returns:
+        Keyword arguments for Axes.plot.
+    """
+    if kind == ROLE_STABLE:
+        return dict(mfc=ACCENT, mec=ACCENT, mew=0)
+    if kind == ROLE_CANDIDATE:
+        return dict(mfc="white", mec=ACCENT, mew=2.8)
+    if group == P.CATEGORIES[2]:
+        return dict(mfc=INK, mec=INK, mew=0)
+    return dict(mfc="white", mec=BEFORE, mew=2.2)
+
+
+def fig_forest(A: P.Analysis, role: dict[str, str], report: dict) -> None:
+    """Forest plot of the share of AI texts in each comparable site, 2023–2025.
+
+    Left panel: the lower bound (TPR = 100%); right panel: the estimate at the sensitivity measured
+    on the rewrites; both with the 20% mass threshold. Same table and order as the preprint figure
+    fig06_forest, markers coloured by the poster roles.
+    """
+    d = A.domains
     n = len(d)
-    n_above = int((d["nadwyżka"] > A.delta).sum())
-    fig, w, h = new_figure("hero")
-    top, bottom, right = 30.0, 26.0, 4.0
-    ax = place_axes(fig, w, h, 100, right, top, bottom)
     y = np.arange(n)[::-1]
-    xmax = 45
-    for i in range(n):
-        if i % 2:
-            ax.axhspan(y[i] - 0.5, y[i] + 0.5, color=FAINT, lw=0, zorder=0)
-    # grid line only at 10: one at 20 would read as the 20% mass threshold, which applies to the
-    # share, not to this rate
-    for x in (10,):
-        ax.axvline(x, color=RULE, lw=0.9, zorder=0.5)
-    for yi, (domain, row) in zip(y, d.iterrows(), strict=True):
-        b, r = 100 * row["b"], 100 * row["r"]
-        # candidates (mass only in the main analysis) are drawn like any other site
-        stable = role.get(domain, ROLE_OTHER) == ROLE_STABLE
-        colour = ACCENT if stable else INK
-        ax.plot([b, r], [yi, yi], color=RULE, lw=4.0, solid_capstyle="round", zorder=2)
-        ax.plot(b, yi, "o", ms=9, mfc=BEFORE, mec=BEFORE, zorder=3)
-        ax.plot(r, yi, "o", ms=12.5, mfc=colour, mec=colour, mew=0, zorder=4)
-        if stable:
-            # the share after the correction, as on the cards, not the rate r on the axis
-            if row["grupa"] == P.CATEGORIES[0]:
-                share = f"≥ {pct(row['π_min low'])}%"
-            else:
-                share = f"≈ {pct(row['π_gold'], 0)}%"
-            ax.text(
-                r + 1.1,
-                yi,
-                share,
-                va="center",
-                ha="left",
-                fontsize=FS["note"],
-                color=ACCENT,
-                fontweight="bold",
-                zorder=5,
-            )
-    # drift margin: sites below the line changed no more than sites change without AI
-    split = y[n_above - 1] - 0.5
-    ax.axhline(split, color=MUTED, lw=1.6, ls=(0, (5, 3)), zorder=1)
-    ax.text(
-        xmax - 0.4,
-        split + 0.32,
-        f"nadwyżka > {pl(100 * A.delta)} pp",
-        ha="right",
-        va="bottom",
-        fontsize=FS["note"],
-        color=MUTED,
-        zorder=5,
+    fig, w, h = new_figure("forest")
+    top, bottom, right, wspace = 52.0, 37.0, 8.0, 9.0
+    tpr = pl(100 * A.k_tpr / A.n_tpr, 0)
+    panels = (
+        ("π_min", 40, 10, f"dolna granica\n(TPR = {pl(100 * TPR_BOUND, 0)}%)"),
+        ("π_gold", 100, 20, f"przy czułości z przeróbek\n(TPR = {tpr}%)"),
     )
-    ax.set_xlim(0, xmax)
-    ax.set_ylim(-0.6, n - 0.4)
-    ax.set_xticks(range(0, 41, 10))
-    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.0f}"))
-    ax.set_xlabel("odsetek tekstów oznaczonych przez detektor [%]")
-    ax.spines["bottom"].set_bounds(0, 40)
-    ax.set_yticks(y, list(d.index))
-    ax.tick_params(axis="y", length=0)
-    ax.spines["left"].set_visible(False)
-    for label, domain in zip(ax.get_yticklabels(), d.index, strict=True):
+    ratio = (1.0, 1.55)
+    axes = [fig.add_axes((0, 0, 0.1, 0.1)) for _ in panels]
+    for ax, (col, xmax, step, title) in zip(axes, panels, strict=True):
+        for i in range(n):
+            if i % 2:
+                ax.axhspan(y[i] - 0.5, y[i] + 0.5, color=FAINT, lw=0, zorder=0)
+        ax.axvline(100 * P.MASS_SHARE, color=INK, lw=1.8, ls=(0, (5, 3)), zorder=1)
+        for yi, (domain, row) in zip(y, d.iterrows(), strict=True):
+            style = role_style(role.get(domain, ROLE_OTHER), row["grupa"])
+            if col == "π_gold" and row["π_gold raw"] > 1:
+                # the estimate exceeds 100%: the site's rate is above the TPR of the rewrites
+                ax.annotate(
+                    "",
+                    xy=(xmax, yi),
+                    xytext=(xmax - 9, yi),
+                    arrowprops=dict(
+                        arrowstyle="-|>", lw=2.4, color=ACCENT, mutation_scale=22
+                    ),
+                    zorder=4,
+                )
+                ax.text(
+                    xmax - 10,
+                    yi,
+                    "> 100%",
+                    ha="right",
+                    va="center",
+                    fontsize=FS["note"],
+                    color=ACCENT,
+                    fontweight="bold",
+                    zorder=5,
+                )
+                continue
+            lo, hi = 100 * row[f"{col} low"], 100 * row[f"{col} high"]
+            ax.hlines(yi, lo, hi, color=MUTED, lw=2.4, zorder=2)
+            ax.plot(100 * row[col], yi, "o", ms=12, zorder=3, **style)
+        ax.set_xlim(0, xmax)
+        ax.set_ylim(-0.6, n - 0.4)
+        ax.xaxis.set_major_locator(MultipleLocator(step))
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.0f}"))
+        ax.tick_params(axis="y", length=0)
+        ax.spines["left"].set_visible(False)
+        ax.set_xlabel(title, fontsize=FS["label"], color=INK, linespacing=1.15)
+    ax_min, ax_gold = axes
+    ax_min.set_yticks(y, list(d.index))
+    ax_gold.set_yticks(y, [""] * n)
+    for label, domain in zip(ax_min.get_yticklabels(), d.index, strict=True):
         if A.stratum_of[domain] == "S1":
             label.set_fontweight("bold")
-    # put the axes right of the longest site name
-    left = max_label_width_mm(fig, ax.get_yticklabels()) + 6
-    ax.set_position(
-        (left / w, bottom / h, 1 - (left + right) / w, 1 - (top + bottom) / h)
-    )
-    dot = dict(marker="o", ls="none", mew=0)
+    left = max_label_width_mm(fig, ax_min.get_yticklabels()) + 6
+    usable = w - left - right - wspace
+    w_min = usable * ratio[0] / sum(ratio)
+    w_gold = usable * ratio[1] / sum(ratio)
+    hh = (h - top - bottom) / h
+    ax_min.set_position((left / w, bottom / h, w_min / w, hh))
+    ax_gold.set_position(((left + w_min + wspace) / w, bottom / h, w_gold / w, hh))
     handles = [
-        Line2D([], [], ms=9, mfc=BEFORE, label="$b$: 2020–2022 (przed ChatGPT)", **dot),
-        Line2D([], [], ms=12.5, mfc=INK, label="$r$: 2023–2025", **dot),
-        Line2D([], [], ms=12.5, mfc=ACCENT, label="masowy", **dot),
+        Line2D(
+            [],
+            [],
+            marker="o",
+            ls="none",
+            ms=12,
+            label="masowy we wszystkich wariantach",
+            **role_style(ROLE_STABLE, ""),
+        ),
+        Line2D(
+            [],
+            [],
+            marker="o",
+            ls="none",
+            ms=12,
+            label="kandydat: masowy w części wariantów",
+            **role_style(ROLE_CANDIDATE, ""),
+        ),
+        Line2D(
+            [],
+            [],
+            marker="o",
+            ls="none",
+            ms=12,
+            label="nadwyżka poniżej progu",
+            **role_style(ROLE_OTHER, P.CATEGORIES[2]),
+        ),
+        Line2D(
+            [],
+            [],
+            marker="o",
+            ls="none",
+            ms=12,
+            label="brak nadwyżki ponad dryf",
+            **role_style(ROLE_OTHER, P.CATEGORIES[3]),
+        ),
+        Line2D(
+            [],
+            [],
+            color=INK,
+            lw=1.8,
+            ls=(0, (5, 3)),
+            label=f"próg „masowo” ({pl(100 * P.MASS_SHARE, 0)}%)",
+        ),
+        Line2D([], [], color=MUTED, lw=2.4, label="wąsy: 90% CI"),
     ]
     fig.legend(
         handles=handles,
         loc="upper left",
         bbox_to_anchor=(2 / w, 1 - 1.5 / h),
-        ncols=3,
+        ncols=2,
         fontsize=FS["legend"],
-        handlelength=1.0,
+        handlelength=1.4,
         columnspacing=2.0,
+        labelspacing=0.45,
     )
     fig.text(
         2 / w,
         1 - (top - 4) / h,
-        "pogrubione: największe serwisy",
+        f"udział tekstów AI w latach 2023–2025 [%] w {n} serwisach; "
+        "pogrubione: największe (S1)",
         ha="left",
         va="bottom",
         fontsize=FS["note"],
         color=MUTED,
     )
-    save(fig, "hero", report)
+    save(fig, "forest", report)
+
+
+# (variant key, family, column header); the main analysis is FPR 5%
+ROBUST_COLUMNS = [
+    ("FPR 1%", "FPR [%]", "1"),
+    ("FPR 5%", "FPR [%]", "5"),
+    ("FPR 10%", "FPR [%]", "10"),
+    ("FPR 20%", "FPR [%]", "20"),
+    ("długość", "dł.", ""),
+    ("δ P90", "δ", "90"),
+    ("δ P99", "δ", "99"),
+    ("masowo 10", "masowo", "≥10"),
+    ("masowo 30", "masowo", "≥30"),
+]
+MAIN_VARIANT = "FPR 5%"
+
+
+def robust_rows(A: P.Analysis, grid: pd.DataFrame, role: dict[str, str]) -> list[str]:
+    """Sites shown in the robustness map.
+
+    Args:
+        A: The preprint analysis.
+        grid: Group of each site in each robustness variant.
+        role: Poster role of the sites that are mass in the main analysis.
+
+    Returns:
+        The sites mass in the main analysis, then the largest sites (S1) mass in any variant,
+        each part ordered as in the preprint (strongest evidence first).
+    """
+    mass = grid.isin(P.CATEGORIES[:2])
+    s1 = [x for x in grid.index if A.stratum_of[x] == "S1" and mass.loc[x].any()]
+    code = {c: i for i, c in enumerate(P.CATEGORIES)}
+
+    def score(x: str) -> tuple[int, str]:
+        return (sum(code[g] for g in grid.loc[x]), x)
+
+    return sorted(role, key=score) + sorted(s1, key=score)
+
+
+def fig_robust(
+    A: P.Analysis, grid: pd.DataFrame, role: dict[str, str], report: dict
+) -> None:
+    """Group of each named site in the nine robustness variants (preprint fig08_robustness)."""
+    rows = robust_rows(A, grid, role)
+    n_main = len(role)
+    fig, w, h = new_figure("robust")
+    top, bottom, right = 24.0, 27.0, 1.0
+    ax = place_axes(fig, w, h, 70, right, top, bottom)
+    gap = 0.3
+    xs, x = [], 0.0
+    for i, (_, fam, _) in enumerate(ROBUST_COLUMNS):
+        if i and fam != ROBUST_COLUMNS[i - 1][1]:
+            x += gap
+        xs.append(x)
+        x += 1
+    fills = {
+        P.CATEGORIES[0]: (ACCENT, "none"),
+        P.CATEGORIES[1]: (ACCENT, "none"),
+        P.CATEGORIES[2]: (RULE, "none"),
+        P.CATEGORIES[3]: ("white", BEFORE),
+    }
+    # a little space between the mass sites and the S1 sites
+    ys = [i + (0.35 if i >= n_main else 0) for i in range(len(rows))]
+    for yi, domain in zip(ys, rows, strict=True):
+        for xj, (key, _, _) in zip(xs, ROBUST_COLUMNS, strict=True):
+            g = grid.loc[domain, key]
+            face, edge = fills[g]
+            ax.add_patch(
+                Rectangle(
+                    (xj + 0.05, yi - 0.42),
+                    0.9,
+                    0.84,
+                    facecolor=face,
+                    edgecolor=edge,
+                    lw=1.4,
+                )
+            )
+            if g == P.CATEGORIES[0]:
+                ax.plot(
+                    [xj + 0.33, xj + 0.67],
+                    [yi, yi],
+                    "o",
+                    ms=6,
+                    color="white",
+                    mec="none",
+                )
+            elif g == P.CATEGORIES[1]:
+                ax.plot(xj + 0.5, yi, "o", ms=6, color="white", mec="none")
+    # frame around the main analysis
+    xm = xs[[c[0] for c in ROBUST_COLUMNS].index(MAIN_VARIANT)]
+    ax.add_patch(
+        Rectangle(
+            (xm - 0.02, ys[0] - 0.55),
+            1.04,
+            ys[-1] - ys[0] + 1.1,
+            facecolor="none",
+            edgecolor=INK,
+            lw=2.2,
+            zorder=5,
+            clip_on=False,
+        )
+    )
+    ax.set_xlim(-0.05, xs[-1] + 1.05)
+    ax.set_ylim(ys[-1] + 0.6, ys[0] - 0.6)
+    ax.set_yticks(ys, rows)
+    for label, domain in zip(ax.get_yticklabels(), rows, strict=True):
+        if A.stratum_of[domain] == "S1":
+            label.set_fontweight("bold")
+    ax.set_xticks([xj + 0.5 for xj in xs], [c[2] for c in ROBUST_COLUMNS])
+    ax.xaxis.tick_top()
+    ax.tick_params(length=0, pad=4)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    left = max_label_width_mm(fig, ax.get_yticklabels()) + 4
+    ax.set_position(
+        (left / w, bottom / h, 1 - (left + right) / w, 1 - (top + bottom) / h)
+    )
+    tr = ax.get_xaxis_transform()
+    span = h - top - bottom
+    for fam in dict.fromkeys(c[1] for c in ROBUST_COLUMNS):
+        cols = [xj for xj, c in zip(xs, ROBUST_COLUMNS, strict=True) if c[1] == fam]
+        x0, x1 = cols[0] + 0.06, cols[-1] + 0.94
+        yline = 1 + 10.5 / span
+        ax.plot(
+            [x0, x1], [yline, yline], color=INK, lw=1.2, transform=tr, clip_on=False
+        )
+        ax.text(
+            (x0 + x1) / 2,
+            yline + 1.2 / span,
+            fam,
+            ha="center",
+            va="bottom",
+            fontsize=FS["note"],
+            color=INK,
+            transform=tr,
+        )
+
+    def patch(g: str) -> Patch:
+        face, edge = fills[g]
+        return Patch(facecolor=face, edgecolor=edge, lw=1.4)
+
+    dots2 = Line2D([], [], marker="o", ls="none", ms=5, color="white", mec="none")
+    dots1 = Line2D([], [], marker="o", ls="none", ms=5, color="white", mec="none")
+    handles = [
+        (patch(P.CATEGORIES[0]), dots2),
+        (patch(P.CATEGORIES[1]), dots1),
+        patch(P.CATEGORIES[2]),
+        patch(P.CATEGORIES[3]),
+    ]
+    labels = [
+        "masowo: mocne dowody",
+        "masowo: prawdopodobnie",
+        "poniżej progu",
+        "brak nadwyżki",
+    ]
+    fig.legend(
+        handles=handles,
+        labels=labels,
+        loc="lower left",
+        bbox_to_anchor=(0.0, 0.0),
+        ncols=2,
+        fontsize=FS["legend"],
+        handlelength=1.2,
+        columnspacing=0.8,
+        handletextpad=0.4,
+        handler_map={
+            tuple: HandlerTuple(ndivide=1, pad=0),
+            dots2: HandlerLine2D(numpoints=2),
+            dots1: HandlerLine2D(numpoints=1),
+        },
+    )
+    save(fig, "robust", report)
 
 
 AUC_ROWS = [
@@ -414,12 +663,11 @@ def fig_auc(A: P.Analysis, report: dict) -> None:
 def fig_yearly(A: P.Analysis, report: dict) -> None:
     t = A.rate_by_year(A.flags_main, A.data["domain"].isin(A.balanced))
     fig, w, h = new_figure("yearly")
-    ax = place_axes(fig, w, h, 26, 6, 24, 16)
+    ax = place_axes(fig, w, h, 26, 6, 16, 16)
     fig.text(
         2 / w,
         1 - 1.5 / h,
-        "Odsetek oznaczonych rośnie od 2024 r.\n"
-        f"({len(A.balanced)} serwisów z danymi w każdym roku)",
+        f"Stały skład {len(A.balanced)} serwisów: wzrost od 2024 r.",
         ha="left",
         va="top",
         fontsize=FS["label"],
@@ -433,10 +681,10 @@ def fig_yearly(A: P.Analysis, report: dict) -> None:
     )
     ax.axhline(100 * P.MAIN_FPR, color=MUTED, lw=1.6, ls=(0, (1.5, 2.5)), zorder=0)
     ax.text(
-        2026.35,
+        2025.2,
         100 * P.MAIN_FPR - 0.35,
-        "poziom bez AI",
-        ha="right",
+        "FPR 5%",
+        ha="left",
         va="top",
         fontsize=FS["note"],
         color=MUTED,
@@ -459,13 +707,22 @@ def fig_yearly(A: P.Analysis, report: dict) -> None:
             fontsize=FS["note"],
             color=INK,
         )
+    ax.text(
+        2026.35,
+        0.4,
+        "wąsy: 95% CI",
+        ha="right",
+        va="bottom",
+        fontsize=FS["note"],
+        color=MUTED,
+    )
     ax.set_xlim(2019.5, 2026.4)
     ax.spines["bottom"].set_bounds(2019.5, 2025.5)
     ax.set_xticks(range(2020, 2026), [str(y) for y in range(2020, 2026)])
     ax.tick_params(axis="x", length=0)
     ax.set_ylim(0, 13)
     ax.yaxis.set_major_locator(MultipleLocator(4))
-    ax.set_ylabel("%")
+    ax.set_ylabel("oznaczone [%]")
     save(fig, "yearly", report)
 
 
@@ -548,9 +805,11 @@ def numbers(A: P.Analysis, role: dict[str, str], n_variants: int, s1_any: int) -
 def main() -> None:
     set_style()
     A = P.analysis()
-    role, n_variants, s1_any = roles(A)
+    grid = A.robustness()
+    role, n_variants, s1_any = roles(A, grid)
     report: dict = {}
-    fig_hero(A, role, report)
+    fig_forest(A, role, report)
+    fig_robust(A, grid, role, report)
     fig_auc(A, report)
     fig_yearly(A, report)
     report["_inputs"] = inputs_hash()
